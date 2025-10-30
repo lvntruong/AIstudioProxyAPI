@@ -1,77 +1,77 @@
-# Docker 部署文件
+# Docker Deployment Files
 
-这个目录包含了 AI Studio Proxy API 项目的所有 Docker 相关文件。
+This directory contains all Docker-related files for the AI Studio Proxy API project.
 
-## 📁 文件说明
+## 📁 File Description
 
-- **`Dockerfile`** - Docker 镜像构建文件
-- **`docker-compose.yml`** - Docker Compose 配置文件
-- **`.env.docker`** - Docker 环境配置模板
-- **`README-Docker.md`** - 详细的 Docker 部署指南
+- **`Dockerfile`** - Docker image build file
+- **`docker-compose.yml`** - Docker Compose configuration file
+- **`.env.docker`** - Docker environment configuration template
+- **`README-Docker.md`** - Detailed Docker deployment guide
 
-## 🚀 快速开始
+## 🚀 Quick Start
 
-### 1. 准备配置文件
+### 1. Prepare Configuration File
 
 ```bash
-# 进入 docker 目录
+# Enter docker directory
 cp .env.docker .env
-nano .env  # 编辑配置文件
+nano .env  # Edit configuration file
 ```
 
-### 2. 启动服务
+### 2. Start Service
 
 ```bash
-# 进入 docker 目录
+# Enter docker directory
 cd docker
 
-# 构建并启动服务
+# Build and start service
 docker compose up -d
 
-# 查看日志
+# View logs
 docker compose logs -f
 ```
 
-### 3. 版本更新
+### 3. Version Update
 
 ```bash
-# 在 docker 目录下
+# In docker directory
 bash update.sh
 ```
 
-## 📖 详细文档
+## 📖 Detailed Documentation
 
-完整的 Docker 部署指南请参见：[README-Docker.md](README-Docker.md)
+For complete Docker deployment guide, please see: [README-Docker.md](README-Docker.md)
 
-## 🔧 常用命令
+## 🔧 Common Commands
 
 ```bash
-# 查看服务状态
+# View service status
 docker compose ps
 
-# 查看日志
+# View logs
 docker compose logs -f
 
-# 停止服务
+# Stop service
 docker compose down
 
-# 重启服务
+# Restart service
 docker compose restart
 
-# 进入容器
+# Enter container
 docker compose exec ai-studio-proxy /bin/bash
 ```
 
-## 🌟 主要优势
+## 🌟 Main Advantages
 
-- ✅ **统一配置**: 使用 `.env` 文件管理所有配置
-- ✅ **版本更新无忧**: `bash update.sh` 即可完成更新
-- ✅ **环境隔离**: 容器化部署，避免环境冲突
-- ✅ **配置持久化**: 认证文件和日志持久化存储
+- ✅ **Unified Configuration**: Manage all configurations using `.env` file
+- ✅ **Worry-free Updates**: `bash update.sh` completes update
+- ✅ **Environment Isolation**: Containerized deployment avoids environment conflicts
+- ✅ **Persistent Configuration**: Persistent storage for authentication files and logs
 
-## ⚠️ 注意事项
+## ⚠️ Notes
 
-1. **认证文件**: 首次运行需要在主机上获取认证文件
-2. **端口配置**: 确保主机端口未被占用
-3. **配置文件**: `.env` 文件需要放在 `docker/` 目录下，确保正确获取环境变量
-4. **目录结构**: Docker 文件已移至 `docker/` 目录，保持项目根目录整洁
+1. **Authentication Files**: First run requires obtaining authentication files on host
+2. **Port Configuration**: Ensure host ports are not occupied
+3. **Configuration File**: `.env` file needs to be in `docker/` directory to ensure environment variables are correctly obtained
+4. **Directory Structure**: Docker files moved to `docker/` directory to keep project root clean

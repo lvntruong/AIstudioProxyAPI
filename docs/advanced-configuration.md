@@ -1,110 +1,110 @@
-# 高级配置指南
+# Advanced Configuration Guide
 
-本文档介绍项目的高级配置选项和功能。
+This document covers advanced configuration options and features of the project.
 
-## 代理配置管理
+## Proxy Configuration Management
 
-### 代理配置优先级
+### Proxy Configuration Priority
 
-项目采用统一的代理配置管理系统，按以下优先级顺序确定代理设置：
+The project uses a unified proxy configuration management system, determining proxy settings in the following priority order:
 
-1. **`--internal-camoufox-proxy` 命令行参数** (最高优先级)
-   - 明确指定代理：`--internal-camoufox-proxy 'http://127.0.0.1:7890'`
-   - 明确禁用代理：`--internal-camoufox-proxy ''`
-2. **`UNIFIED_PROXY_CONFIG` 环境变量** (推荐，.env 文件配置)
-3. **`HTTP_PROXY` 环境变量**
-4. **`HTTPS_PROXY` 环境变量**
-5. **系统代理设置** (Linux 下的 gsettings，最低优先级)
+1. **`--internal-camoufox-proxy` command-line parameter** (highest priority)
+   - Explicitly specify proxy: `--internal-camoufox-proxy 'http://127.0.0.1:7890'`
+   - Explicitly disable proxy: `--internal-camoufox-proxy ''`
+2. **`UNIFIED_PROXY_CONFIG` environment variable** (recommended, .env file configuration)
+3. **`HTTP_PROXY` environment variable**
+4. **`HTTPS_PROXY` environment variable**
+5. **System proxy settings** (gsettings on Linux, lowest priority)
 
-**推荐配置方式**:
+**Recommended configuration method**:
 ```env
-# .env 文件中统一配置代理
+# Unified proxy configuration in .env file
 UNIFIED_PROXY_CONFIG=http://127.0.0.1:7890
-# 或禁用代理
+# Or disable proxy
 UNIFIED_PROXY_CONFIG=
 ```
 
-### 统一代理配置
+### Unified Proxy Configuration
 
-此代理配置会同时应用于 Camoufox 浏览器和流式代理服务的上游连接，确保整个系统的代理行为一致。
+This proxy configuration applies simultaneously to both the Camoufox browser and the upstream connections of the streaming proxy service, ensuring consistent proxy behavior across the entire system.
 
-## 响应获取模式配置
+## Response Acquisition Mode Configuration
 
-### 模式1: 优先使用集成的流式代理 (默认推荐)
+### Mode 1: Prioritize Integrated Streaming Proxy (Default, Recommended)
 
-**推荐使用 .env 配置方式**:
+**Recommended .env configuration method**:
 ```env
-# .env 文件配置
+# .env file configuration
 DEFAULT_FASTAPI_PORT=2048
 STREAM_PORT=3120
 UNIFIED_PROXY_CONFIG=
 ```
 
 ```bash
-# 简化启动命令 (推荐)
+# Simplified startup command (recommended)
 python launch_camoufox.py --headless
 
-# 传统命令行方式 (仍然支持)
+# Traditional command-line method (still supported)
 python launch_camoufox.py --headless --server-port 2048 --stream-port 3120 --helper '' --internal-camoufox-proxy ''
 ```
 
-# 启用统一代理配置（同时应用于浏览器和流式代理）
+# Enable unified proxy configuration (applies to both browser and streaming proxy)
 python launch_camoufox.py --headless --server-port 2048 --stream-port 3120 --helper '' --internal-camoufox-proxy 'http://127.0.0.1:7890'
 ```
 
-在此模式下，主服务器会优先尝试通过端口 `3120` (或指定的 `--stream-port`) 上的集成流式代理获取响应。如果失败，则回退到 Playwright 页面交互。
+In this mode, the main server will first attempt to obtain responses through the integrated streaming proxy on port `3120` (or the specified `--stream-port`). If that fails, it falls back to Playwright page interaction.
 
-### 模式2: 优先使用外部 Helper 服务 (禁用集成流式代理)
+### Mode 2: Prioritize External Helper Service (Disable Integrated Streaming Proxy)
 
 ```bash
-# 基本外部Helper模式，明确禁用代理
+# Basic external Helper mode, explicitly disable proxy
 python launch_camoufox.py --headless --server-port 2048 --stream-port 0 --helper 'http://your-helper-service.com/api/getStreamResponse' --internal-camoufox-proxy ''
 
-# 外部Helper模式 + 统一代理配置
+# External Helper mode + unified proxy configuration
 python launch_camoufox.py --headless --server-port 2048 --stream-port 0 --helper 'http://your-helper-service.com/api/getStreamResponse' --internal-camoufox-proxy 'http://127.0.0.1:7890'
 ```
 
-在此模式下，主服务器会优先尝试通过 `--helper` 指定的端点获取响应 (需要有效的 `auth_profiles/active/*.json` 以提取 `SAPISID`)。如果失败，则回退到 Playwright 页面交互。
+In this mode, the main server will first attempt to obtain responses through the endpoint specified by `--helper` (requires a valid `auth_profiles/active/*.json` to extract `SAPISID`). If that fails, it falls back to Playwright page interaction.
 
-### 模式3: 仅使用 Playwright 页面交互 (禁用所有流式代理和 Helper)
+### Mode 3: Use Only Playwright Page Interaction (Disable All Streaming Proxies and Helpers)
 
 ```bash
-# 纯Playwright模式，明确禁用代理
+# Pure Playwright mode, explicitly disable proxy
 python launch_camoufox.py --headless --server-port 2048 --stream-port 0 --helper '' --internal-camoufox-proxy ''
 
-# Playwright模式 + 统一代理配置
+# Playwright mode + unified proxy configuration
 python launch_camoufox.py --headless --server-port 2048 --stream-port 0 --helper '' --internal-camoufox-proxy 'http://127.0.0.1:7890'
 ```
 
-在此模式下，主服务器将仅通过 Playwright 与 AI Studio 页面交互 (模拟点击"编辑"或"复制"按钮) 来获取响应。这是传统的后备方法。
+In this mode, the main server will only interact with the AI Studio page through Playwright (simulating clicks on "Edit" or "Copy" buttons) to obtain responses. This is the traditional fallback method.
 
-## 虚拟显示模式 (Linux)
+## Virtual Display Mode (Linux)
 
-### 关于 `--virtual-display`
+### About `--virtual-display`
 
-- **为什么使用**: 与标准的无头模式相比，虚拟显示模式通过创建一个完整的虚拟 X 服务器环境 (Xvfb) 来运行浏览器。这可以模拟一个更真实的桌面环境，从而可能进一步降低被网站检测为自动化脚本或机器人的风险
-- **什么时候使用**: 当您在 Linux 环境下运行，并且希望以无头模式操作
-- **如何使用**:
-  1. 确保您的 Linux 系统已安装 `xvfb`
-  2. 在运行时添加 `--virtual-display` 标志：
+- **Why use it**: Compared to standard headless mode, virtual display mode runs the browser through a complete virtual X server environment (Xvfb). This can simulate a more realistic desktop environment, potentially further reducing the risk of being detected as an automation script or bot by websites
+- **When to use it**: When you are running in a Linux environment and want to operate in headless mode
+- **How to use it**:
+  1. Ensure your Linux system has `xvfb` installed
+  2. Add the `--virtual-display` flag when running:
      ```bash
      python launch_camoufox.py --virtual-display --server-port 2048 --stream-port 3120 --internal-camoufox-proxy ''
      ```
 
-## 流式代理服务配置
+## Streaming Proxy Service Configuration
 
-### 自签名证书管理
+### Self-Signed Certificate Management
 
-集成的流式代理服务会在 `certs` 文件夹内生成自签名的根证书。
+The integrated streaming proxy service generates self-signed root certificates in the `certs` folder.
 
-#### 证书删除与重新生成
+#### Certificate Deletion and Regeneration
 
-- 可以删除 `certs` 目录下的根证书 (`ca.crt`, `ca.key`)，代码会在下次启动时重新生成
-- **重要**: 删除根证书时，**强烈建议同时删除 `certs` 目录下的所有其他文件**，避免信任链错误
+- You can delete the root certificate (`ca.crt`, `ca.key`) from the `certs` directory, and the code will regenerate them on the next startup
+- **Important**: When deleting the root certificate, **it is strongly recommended to also delete all other files in the `certs` directory** to avoid trust chain errors
 
-#### 手动生成证书
+#### Manual Certificate Generation
 
-如果需要重新生成证书，可以使用以下命令：
+If you need to regenerate certificates, you can use the following commands:
 
 ```bash
 openssl genrsa -out certs/ca.key 2048
@@ -112,74 +112,74 @@ openssl req -new -x509 -days 3650 -key certs/ca.key -out certs/ca.crt -subj "/C=
 openssl rsa -in certs/ca.key -out certs/ca.key
 ```
 
-### 工作原理
+### How It Works
 
-流式代理服务的特性：
+Features of the streaming proxy service:
 
-- 创建一个 HTTP 代理服务器（默认端口：3120）
-- 拦截针对 Google 域名的 HTTPS 请求
-- 使用自签名 CA 证书动态自动生成服务器证书
-- 将 AIStudio 响应解析为 OpenAI 兼容格式
+- Creates an HTTP proxy server (default port: 3120)
+- Intercepts HTTPS requests to Google domains
+- Dynamically generates server certificates using self-signed CA certificates
+- Parses AIStudio responses into OpenAI-compatible format
 
-## 模型排除配置
+## Model Exclusion Configuration
 
 ### excluded_models.txt
 
-项目根目录下的 `excluded_models.txt` 文件可用于从 `/v1/models` 端点返回的列表中排除特定的模型 ID。
+The `excluded_models.txt` file in the project root can be used to exclude specific model IDs from the list returned by the `/v1/models` endpoint.
 
-每行一个模型ID，例如：
+One model ID per line, for example:
 ```
 gemini-1.0-pro
 gemini-1.0-pro-vision
 deprecated-model-id
 ```
 
-## 脚本注入高级配置 🆕
+## Advanced Script Injection Configuration 🆕
 
-### 概述
+### Overview
 
-脚本注入功能允许您动态挂载油猴脚本来增强 AI Studio 的模型列表。该功能使用 Playwright 原生网络拦截技术，确保 100% 可靠性。
+The script injection feature allows you to dynamically mount Tampermonkey scripts to enhance AI Studio's model list. This feature uses Playwright native network interception technology, ensuring 100% reliability.
 
-### 工作原理
+### How It Works
 
-1. **双重拦截机制**：
-   - **Playwright 路由拦截**：在网络层面直接拦截和修改模型列表响应
-   - **JavaScript 脚本注入**：作为备用方案，确保万无一失
+1. **Dual Interception Mechanism**:
+   - **Playwright Route Interception**: Directly intercepts and modifies model list responses at the network layer
+   - **JavaScript Script Injection**: Serves as a backup solution, ensuring foolproof operation
 
-2. **自动模型解析**：
-   - 从油猴脚本中自动解析 `MODELS_TO_INJECT` 数组
-   - 前端和后端使用相同的模型数据源
-   - 无需手动维护模型配置文件
+2. **Automatic Model Parsing**:
+   - Automatically parses the `MODELS_TO_INJECT` array from Tampermonkey scripts
+   - Frontend and backend use the same model data source
+   - No need to manually maintain model configuration files
 
-### 高级配置选项
+### Advanced Configuration Options
 
-#### 自定义脚本路径
+#### Custom Script Path
 
 ```env
-# 使用自定义脚本文件
+# Use custom script file
 USERSCRIPT_PATH=custom_scripts/my_enhanced_script.js
 ```
 
-#### 自定义脚本配置
+#### Custom Script Configuration
 
 ```env
-# 使用自定义脚本文件（模型数据直接从脚本解析）
+# Use custom script file (model data parsed directly from script)
 USERSCRIPT_PATH=configs/production_script.js
 ```
 
-#### 调试模式
+#### Debug Mode
 
 ```env
-# 启用详细的脚本注入日志
+# Enable verbose script injection logs
 DEBUG_LOGS_ENABLED=true
 ENABLE_SCRIPT_INJECTION=true
 ```
 
-### 自定义脚本开发
+### Custom Script Development
 
-#### 脚本格式要求
+#### Script Format Requirements
 
-您的自定义脚本必须包含 `MODELS_TO_INJECT` 数组：
+Your custom script must contain a `MODELS_TO_INJECT` array:
 
 ```javascript
 const MODELS_TO_INJECT = [
@@ -188,11 +188,11 @@ const MODELS_TO_INJECT = [
         displayName: '🚀 Your Custom Model',
         description: 'Custom model description'
     },
-    // 更多模型...
+    // More models...
 ];
 ```
 
-#### 脚本模型数组格式
+#### Script Model Array Format
 
 ```javascript
 const MODELS_TO_INJECT = [
@@ -210,17 +210,17 @@ const MODELS_TO_INJECT = [
 ```
 ```
 
-### 网络拦截技术细节
+### Network Interception Technical Details
 
-#### Playwright 路由拦截
+#### Playwright Route Interception
 
 ```javascript
-// 系统会自动设置类似以下的路由拦截
+// The system automatically sets up route interception similar to the following
 await context.route("**/*", async (route) => {
     const request = route.request();
     if (request.url().includes('alkalimakersuite') &&
         request.url().includes('ListModels')) {
-        // 拦截并修改模型列表响应
+        // Intercept and modify model list response
         const response = await route.fetch();
         const modifiedBody = await modifyModelListResponse(response);
         await route.fulfill({ response, body: modifiedBody });
@@ -230,144 +230,144 @@ await context.route("**/*", async (route) => {
 });
 ```
 
-#### 响应修改流程
+#### Response Modification Process
 
-1. **请求识别**：检测包含 `alkalimakersuite` 和 `ListModels` 的请求
-2. **响应获取**：获取原始模型列表响应
-3. **数据解析**：解析 JSON 响应并处理反劫持前缀
-4. **模型注入**：将自定义模型注入到响应中
-5. **响应返回**：返回修改后的响应给浏览器
+1. **Request Identification**: Detect requests containing `alkalimakersuite` and `ListModels`
+2. **Response Retrieval**: Obtain the original model list response
+3. **Data Parsing**: Parse JSON response and handle anti-hijacking prefixes
+4. **Model Injection**: Inject custom models into the response
+5. **Response Return**: Return the modified response to the browser
 
-### 故障排除
+### Troubleshooting
 
-#### 脚本注入失败
+#### Script Injection Failure
 
-1. **检查脚本文件**：
+1. **Check script file**:
    ```bash
-   # 验证脚本文件存在且可读
+   # Verify script file exists and is readable
    ls -la browser_utils/more_modles.js
    cat browser_utils/more_modles.js | head -20
    ```
 
-2. **检查日志输出**：
+2. **Check log output**:
    ```bash
-   # 查看脚本注入相关日志
+   # View script injection related logs
    python launch_camoufox.py --debug | grep -i "script\|inject"
    ```
 
-3. **验证配置**：
+3. **Verify configuration**:
    ```bash
-   # 检查环境变量配置
+   # Check environment variable configuration
    grep SCRIPT .env
    ```
 
-#### 模型未显示
+#### Models Not Displayed
 
-1. **前端检查**：在浏览器开发者工具中查看是否有 JavaScript 错误
-2. **后端检查**：查看 API 响应是否包含注入的模型
-3. **网络检查**：确认网络拦截是否正常工作
+1. **Frontend check**: Check for JavaScript errors in browser developer tools
+2. **Backend check**: Check if API response includes injected models
+3. **Network check**: Verify network interception is working properly
 
-### 性能优化
+### Performance Optimization
 
-#### 脚本缓存
+#### Script Caching
 
-系统会自动缓存解析的模型列表，避免重复解析：
+The system automatically caches the parsed model list to avoid repeated parsing:
 
 ```python
-# 系统内部缓存机制
+# Internal system caching mechanism
 if not hasattr(self, '_cached_models'):
     self._cached_models = parse_userscript_models(script_content)
 return self._cached_models
 ```
 
-#### 网络拦截优化
+#### Network Interception Optimization
 
-- 只拦截必要的请求，其他请求直接通过
-- 使用高效的 JSON 解析和序列化
-- 最小化响应修改的开销
+- Only intercept necessary requests, other requests pass through directly
+- Use efficient JSON parsing and serialization
+- Minimize response modification overhead
 
-### 安全考虑
+### Security Considerations
 
-#### 脚本安全
+#### Script Security
 
-- 脚本在受控的浏览器环境中执行
-- 不会影响主机系统安全
-- 建议只使用可信的脚本源
+- Scripts execute in a controlled browser environment
+- Does not affect host system security
+- Only use scripts from trusted sources
 
-#### 网络安全
+#### Network Security
 
-- 网络拦截仅限于特定的模型列表请求
-- 不会拦截或修改其他敏感请求
-- 所有修改都在本地进行，不会发送到外部服务器
+- Network interception is limited to specific model list requests
+- Does not intercept or modify other sensitive requests
+- All modifications are performed locally and not sent to external servers
 
-## GUI 启动器高级功能
+## GUI Launcher Advanced Features
 
-### 本地LLM模拟服务
+### Local LLM Simulation Service
 
-GUI 集成了启动和管理一个本地LLM模拟服务的功能：
+The GUI integrates functionality to launch and manage a local LLM simulation service:
 
-- **功能**: 监听 `11434` 端口，模拟部分 Ollama API 端点和 OpenAI 兼容的 `/v1/chat/completions` 端点
-- **启动**: 在 GUI 的"启动选项"区域，点击"启动本地LLM模拟服务"按钮
-- **依赖检测**: 启动前会自动检测 `localhost:2048` 端口是否可用
-- **用途**: 主要用于测试客户端与 Ollama 或 OpenAI 兼容 API 的对接
+- **Function**: Listens on port `11434`, simulating partial Ollama API endpoints and OpenAI-compatible `/v1/chat/completions` endpoints
+- **Launch**: In the GUI's "Launch Options" area, click the "Launch Local LLM Simulation Service" button
+- **Dependency Detection**: Automatically detects if `localhost:2048` port is available before launching
+- **Use Case**: Primarily used for testing client integration with Ollama or OpenAI-compatible APIs
 
-### 端口进程管理
+### Port Process Management
 
-GUI 提供端口进程管理功能：
+The GUI provides port process management features:
 
-- 查询指定端口上当前正在运行的进程
-- 选择并尝试停止在指定端口上找到的进程
-- 手动输入 PID 终止进程
+- Query currently running processes on specified ports
+- Select and attempt to stop processes found on specified ports
+- Manually enter PID to terminate processes
 
-## 环境变量配置
+## Environment Variable Configuration
 
-### 代理配置
+### Proxy Configuration
 
 ```bash
-# 使用环境变量配置代理（不推荐，建议明确指定）
+# Configure proxy using environment variables (not recommended, prefer explicit specification)
 export HTTP_PROXY=http://127.0.0.1:7890
 export HTTPS_PROXY=http://127.0.0.1:7890
 python launch_camoufox.py --headless --server-port 2048 --stream-port 3120 --helper ''
 ```
 
-### 日志控制
+### Log Control
 
-详见 [日志控制指南](logging-control.md)。
+See [Logging Control Guide](logging-control.md).
 
-## 重要提示
+## Important Notes
 
-### 代理配置建议
+### Proxy Configuration Recommendations
 
-**强烈建议在所有 `launch_camoufox.py` 命令中明确指定 `--internal-camoufox-proxy` 参数，即使其值为空字符串 (`''`)，以避免意外使用系统环境变量中的代理设置。**
+**It is strongly recommended to explicitly specify the `--internal-camoufox-proxy` parameter in all `launch_camoufox.py` commands, even if its value is an empty string (`''`), to avoid accidentally using proxy settings from system environment variables.**
 
-### 参数控制限制
+### Parameter Control Limitations
 
-API 请求中的模型参数（如 `temperature`, `max_output_tokens`, `top_p`, `stop`）**仅在通过 Playwright 页面交互获取响应时生效**。当使用集成的流式代理或外部 Helper 服务时，这些参数的传递和应用方式取决于这些服务自身的实现。
+Model parameters in API requests (such as `temperature`, `max_output_tokens`, `top_p`, `stop`) **only take effect when obtaining responses through Playwright page interaction**. When using the integrated streaming proxy or external Helper service, the transmission and application of these parameters depends on the implementation of these services.
 
-### 首次访问性能
+### First Access Performance
 
-当通过流式代理首次访问一个新的 HTTPS 主机时，服务需要为该主机动态生成并签署一个新的子证书。这个过程可能会比较耗时，导致对该新主机的首次连接请求响应较慢。一旦证书生成并缓存后，后续访问同一主机将会显著加快。
+When accessing a new HTTPS host for the first time through the streaming proxy, the service needs to dynamically generate and sign a new sub-certificate for that host. This process can be time-consuming, resulting in slower response times for the first connection request to that new host. Once the certificate is generated and cached, subsequent accesses to the same host will be significantly faster.
 
-## 下一步
+## Next Steps
 
-高级配置完成后，请参考：
-- [脚本注入指南](script_injection_guide.md) - 详细的脚本注入功能使用说明
-- [日志控制指南](logging-control.md)
-- [故障排除指南](troubleshooting.md)
-## Toolcall / MCP 兼容使用说明（OpenAI Completions 协议）
+After completing advanced configuration, please refer to:
+- [Script Injection Guide](script_injection_guide.md) - Detailed script injection feature usage instructions
+- [Logging Control Guide](logging-control.md)
+- [Troubleshooting Guide](troubleshooting.md)
+## Toolcall / MCP Compatibility Usage Instructions (OpenAI Completions Protocol)
 
-- 请求结构需遵循 OpenAI Completions 兼容格式：
-  - `messages`: 标准消息数组，含 `role` 与 `content`
-  - `tools`: 工具声明数组，元素形如 `{ "type": "function", "function": { "name": "sum", "parameters": { ... } } }`
-  - `tool_choice`: 可为具体函数名或 `{ "type": "function", "function": { "name": "sum" } }`；当为 `"auto"` 且仅声明一个工具时自动执行
-- 工具执行行为：
-  - 内置工具（`get_current_time`, `echo`, `sum`）直接执行；结果以 JSON 字符串注入
-  - 非内置但在本次请求 `tools` 中声明的工具，若提供 MCP 端点（请求字段 `mcp_endpoint` 或环境变量 `MCP_HTTP_ENDPOINT`），则调用 MCP 服务并返回结果
-  - 未声明或端点缺失时返回 `Unknown tool`
-- 响应兼容：
-  - 流式与非流式均输出 OpenAI 兼容的 `tool_calls` 结构与 `finish_reason: "tool_calls"`；最终包含 `usage` 统计和 `[DONE]`
+- Request structure must follow OpenAI Completions compatible format:
+  - `messages`: Standard message array containing `role` and `content`
+  - `tools`: Tool declaration array, elements like `{ "type": "function", "function": { "name": "sum", "parameters": { ... } } }`
+  - `tool_choice`: Can be a specific function name or `{ "type": "function", "function": { "name": "sum" } }`; automatically executes when set to `"auto"` and only one tool is declared
+- Tool execution behavior:
+  - Built-in tools (`get_current_time`, `echo`, `sum`) execute directly; results injected as JSON strings
+  - Non-built-in tools declared in the current request's `tools`, if MCP endpoint is provided (request field `mcp_endpoint` or environment variable `MCP_HTTP_ENDPOINT`), will call MCP service and return results
+  - Returns `Unknown tool` when undeclared or endpoint is missing
+- Response compatibility:
+  - Both streaming and non-streaming output OpenAI-compatible `tool_calls` structure and `finish_reason: "tool_calls"`; final response includes `usage` statistics and `[DONE]`
 
-### 请求示例（Python requests）
+### Request Example (Python requests)
 
 ```python
 import requests
@@ -378,7 +378,7 @@ data = {
   "model": "AI-Studio_Proxy_API",
   "stream": True,
   "messages": [
-    {"role": "user", "content": "请计算这组数的和: {\"values\": [1, 2.5, 3]}"}
+    {"role": "user", "content": "Please calculate the sum of this set of numbers: {\"values\": [1, 2.5, 3]}"}
   ],
   "tools": [
     {
@@ -396,7 +396,7 @@ data = {
     }
   ],
   "tool_choice": {"type": "function", "function": {"name": "sum"}},
-  # 可选：本次请求的 MCP 端点（非内置工具时启用）
+  # Optional: MCP endpoint for this request (enables non-built-in tools)
   # "mcp_endpoint": "http://127.0.0.1:7000"
 }
 
@@ -407,6 +407,6 @@ for line in resp.iter_lines():
   print(line.decode("utf-8"))
 ```
 
-### 行为说明
-- 当工具执行发生时，响应中会包含 `tool_calls` 片段与 `finish_reason: "tool_calls"`；客户端需按 OpenAI Completions 的解析方式处理。
-- 若声明非内置工具且提供 `mcp_endpoint`（或设置环境 `MCP_HTTP_ENDPOINT`），服务器会将调用转发到 MCP 服务并返回其结果。
+### Behavior Description
+- When tool execution occurs, the response will contain `tool_calls` fragments and `finish_reason: "tool_calls"`; clients need to parse according to OpenAI Completions parsing methods.
+- If non-built-in tools are declared and `mcp_endpoint` is provided (or environment `MCP_HTTP_ENDPOINT` is set), the server will forward the call to the MCP service and return its results.

@@ -1,123 +1,123 @@
-# API 使用指南
+# API Usage Guide
 
-本指南详细介绍如何使用 AI Studio Proxy API 的各种功能和端点。
+This guide provides detailed information on how to use various features and endpoints of the AI Studio Proxy API.
 
-## 服务器配置
+## Server Configuration
 
-代理服务器默认监听在 `http://127.0.0.1:2048`。端口可以通过以下方式配置：
+The proxy server listens on `http://127.0.0.1:2048` by default. The port can be configured via:
 
-- **环境变量**: 在 `.env` 文件中设置 `PORT=2048` 或 `DEFAULT_FASTAPI_PORT=2048`
-- **命令行参数**: 使用 `--server-port` 参数
-- **GUI 启动器**: 在图形界面中直接配置端口
+- **Environment Variables**: Set `PORT=2048` or `DEFAULT_FASTAPI_PORT=2048` in the `.env` file
+- **Command-line Parameters**: Use the `--server-port` parameter
+- **GUI Launcher**: Configure the port directly in the graphical interface
 
-推荐使用 `.env` 文件进行配置管理，详见 [环境变量配置指南](environment-configuration.md)。
+It's recommended to use the `.env` file for configuration management. See [Environment Configuration Guide](environment-configuration.md) for details.
 
-## API 密钥配置
+## API Key Configuration
 
-### key.txt 文件配置
+### key.txt File Configuration
 
-项目使用 `auth_profiles/key.txt` 文件来管理 API 密钥：
+The project uses the `auth_profiles/key.txt` file to manage API keys:
 
-**文件位置**: 项目根目录下的 `key.txt` 文件
+**File Location**: `key.txt` file in the project root directory
 
-**文件格式**: 每行一个 API 密钥，支持空行和注释
+**File Format**: One API key per line, supports blank lines and comments
 
 ```
 your-api-key-1
 your-api-key-2
-# 这是注释行，会被忽略
+# This is a comment line, will be ignored
 
 another-api-key
 ```
 
-**自动创建**: 如果 `key.txt` 文件不存在，系统会自动创建一个空文件
+**Auto-creation**: If the `key.txt` file doesn't exist, the system will automatically create an empty file
 
-### 密钥管理方法
+### Key Management Methods
 
-#### 手动编辑文件
+#### Manual File Editing
 
-直接编辑 `key.txt` 文件添加或删除密钥：
+Directly edit the `key.txt` file to add or remove keys:
 
 ```bash
-# 添加密钥
+# Add key
 echo "your-new-api-key" >> key.txt
 
-# 查看当前密钥（注意安全）
+# View current keys (be careful with security)
 cat key.txt
 ```
 
-#### 通过 Web UI 管理
+#### Web UI Management
 
-在 Web UI 的"设置"标签页中可以：
+In the "Settings" tab of the Web UI, you can:
 
-- 验证密钥有效性
-- 查看服务器上配置的密钥列表（需要先验证）
-- 测试特定密钥
+- Validate key validity
+- View the list of keys configured on the server (requires prior validation)
+- Test specific keys
 
-### 密钥验证机制
+### Key Validation Mechanism
 
-**验证逻辑**:
+**Validation Logic**:
 
-- 如果 `key.txt` 为空或不存在，则不需要 API 密钥验证
-- 如果配置了密钥，则所有 API 请求都需要提供有效的密钥
-- 密钥验证支持两种认证头格式
+- If `key.txt` is empty or doesn't exist, API key validation is not required
+- If keys are configured, all API requests require a valid key
+- Key validation supports two authentication header formats
 
-**安全特性**:
+**Security Features**:
 
-- 密钥在日志中会被打码显示（如：`abcd****efgh`）
-- Web UI 中的密钥列表也会打码显示
-- 支持最小长度验证（至少 8 个字符）
+- Keys are masked in logs (e.g., `abcd****efgh`)
+- Key list in Web UI is also masked for display
+- Supports minimum length validation (at least 8 characters)
 
-## API 认证流程
+## API Authentication Flow
 
-### Bearer Token 认证
+### Bearer Token Authentication
 
-项目支持标准的 OpenAI 兼容认证方式：
+The project supports standard OpenAI-compatible authentication methods:
 
-**主要认证方式** (推荐):
+**Primary Authentication Method** (recommended):
 
 ```bash
 Authorization: Bearer your-api-key
 ```
 
-**备用认证方式** (向后兼容):
+**Alternative Authentication Method** (backward compatible):
 
 ```bash
 X-API-Key: your-api-key
 ```
 
-### 认证行为
+### Authentication Behavior
 
-**无密钥配置时**:
+**When No Keys Configured**:
 
-- 所有 API 请求都不需要认证
-- `/api/info` 端点会显示 `"api_key_required": false`
+- All API requests don't require authentication
+- `/api/info` endpoint displays `"api_key_required": false`
 
-**有密钥配置时**:
+**When Keys Configured**:
 
-- 所有 `/v1/*` 路径的 API 请求都需要有效的密钥
-- 除外路径：`/v1/models`, `/health`, `/docs` 等公开端点
-- 认证失败返回 `401 Unauthorized` 错误
+- All `/v1/*` path API requests require a valid key
+- Excluded paths: `/v1/models`, `/health`, `/docs`, etc. (public endpoints)
+- Authentication failure returns `401 Unauthorized` error
 
-### 客户端配置示例
+### Client Configuration Examples
 
-#### curl 示例
+#### curl Example
 
 ```bash
-# 使用 Bearer token
+# Using Bearer token
 curl -X POST http://127.0.0.1:2048/v1/chat/completions \
   -H "Authorization: Bearer your-api-key" \
   -H "Content-Type: application/json" \
   -d '{"messages": [{"role": "user", "content": "Hello"}]}'
 
-# 使用 X-API-Key 头
+# Using X-API-Key header
 curl -X POST http://127.0.0.1:2048/v1/chat/completions \
   -H "X-API-Key: your-api-key" \
   -H "Content-Type: application/json" \
   -d '{"messages": [{"role": "user", "content": "Hello"}]}'
 ```
 
-#### Python requests 示例
+#### Python requests Example
 
 ```python
 import requests
@@ -138,104 +138,104 @@ response = requests.post(
 )
 ```
 
-## API 端点
+## API Endpoints
 
-### 聊天接口
+### Chat Interface
 
-**端点**: `POST /v1/chat/completions`
+**Endpoint**: `POST /v1/chat/completions`
 
-- 请求体与 OpenAI API 兼容，需要 `messages` 数组。
-- `model` 字段现在用于指定目标模型，代理会尝试在 AI Studio 页面切换到该模型。如果为空或为代理的默认模型名，则使用 AI Studio 当前激活的模型。
-- `stream` 字段控制流式 (`true`) 或非流式 (`false`) 输出。
-- 现在支持 `temperature`, `max_output_tokens`, `top_p`, `stop`, `reasoning_effort` 等参数，代理会尝试在 AI Studio 页面上应用它们。
-- **需要认证**: 如果配置了 API 密钥，此端点需要有效的认证头。
+- Request body is compatible with OpenAI API, requires `messages` array.
+- `model` field is now used to specify the target model, the proxy will attempt to switch to that model in the AI Studio page. If empty or the proxy's default model name, uses the currently active model in AI Studio.
+- `stream` field controls streaming (`true`) or non-streaming (`false`) output.
+- Now supports parameters like `temperature`, `max_output_tokens`, `top_p`, `stop`, `reasoning_effort`, etc. The proxy will attempt to apply them in the AI Studio page.
+- **Requires Authentication**: If API keys are configured, this endpoint requires valid authentication headers.
 
-#### 思考模式控制 (reasoning_effort 参数)
+#### Thinking Mode Control (reasoning_effort parameter)
 
-`reasoning_effort` 参数用于控制 AI Studio 的思考模式和预算。支持以下三种使用场景：
+The `reasoning_effort` parameter controls AI Studio's thinking mode and budget. Supports three usage scenarios:
 
-**场景1: 关闭思考模式**
+**Scenario 1: Disable Thinking Mode**
 
 ```json
 {
-  "reasoning_effort": 0     // 整数 0
+  "reasoning_effort": 0     // Integer 0
 }
 ```
-或
+or
 ```json
 {
-  "reasoning_effort": "0"   // 字符串 "0"
+  "reasoning_effort": "0"   // String "0"
 }
 ```
 
-行为:
-- 关闭主思考开关，完全禁用思考模式
-- 如果主开关不可用（某些模型版本），将预算设置为 0 作为降级方案，网页会自动设置成最低的budget
+Behavior:
+- Turns off main thinking switch, completely disables thinking mode
+- If main switch unavailable (some model versions), sets budget to 0 as fallback, web page automatically sets to lowest budget
 
-**场景2: 开启思考并限制预算**
+**Scenario 2: Enable Thinking with Budget Limit**
 
-使用预设值:
+Using preset values:
 ```json
 {
   "reasoning_effort": "low"      // 1000 tokens
-  // 或 "medium"   (8000 tokens)
-  // 或 "high"     (24000 tokens)
+  // or "medium"   (8000 tokens)
+  // or "high"     (24000 tokens)
 }
 ```
 
-使用具体数值:
+Using specific values:
 ```json
 {
-  "reasoning_effort": 5000       // 整数，设置具体的 token 预算
+  "reasoning_effort": 5000       // Integer, sets specific token budget
 }
 ```
-或
+or
 ```json
 {
-  "reasoning_effort": "3000"     // 字符串数值也支持
+  "reasoning_effort": "3000"     // String numeric also supported
 }
 ```
 
-行为:
-- 开启主思考开关
-- 开启手动预算限制
-- 设置具体的预算值
+Behavior:
+- Enables main thinking switch
+- Enables manual budget limit
+- Sets specific budget value
 
-**场景3: 开启思考但不限制预算**
+**Scenario 3: Enable Thinking Without Budget Limit**
 
 ```json
 {
-  "reasoning_effort": "none"     // 字符串 "none"
+  "reasoning_effort": "none"     // String "none"
 }
 ```
-或
+or
 ```json
 {
-  "reasoning_effort": -1         // 整数 -1
+  "reasoning_effort": -1         // Integer -1
 }
 ```
-或
+or
 ```json
 {
-  "reasoning_effort": "-1"       // 字符串 "-1"
+  "reasoning_effort": "-1"       // String "-1"
 }
 ```
 
-行为:
-- 开启主思考开关
-- 关闭手动预算限制，让模型自由思考
+Behavior:
+- Enables main thinking switch
+- Disables manual budget limit, lets model think freely
 
-**默认行为**
+**Default Behavior**
 
-如果不指定 `reasoning_effort` 参数，将使用服务器默认配置（由环境变量 `ENABLE_THINKING_BUDGET` 和 `DEFAULT_THINKING_BUDGET` 控制）。
+If `reasoning_effort` parameter is not specified, will use server default configuration (controlled by environment variables `ENABLE_THINKING_BUDGET` and `DEFAULT_THINKING_BUDGET`).
 
-**参数格式说明**
+**Parameter Format Notes**
 
-- 大小写不敏感: `"low"`, `"Low"`, `"LOW"` 效果相同
-- 支持空格: `" medium "`, `" 3000 "` 会自动去除空格
-- 类型灵活: 数值可以是整数或字符串格式
+- Case insensitive: `"low"`, `"Low"`, `"LOW"` have same effect
+- Supports spaces: `" medium "`, `" 3000 "` will automatically trim spaces
+- Type flexible: Numeric can be integer or string format
 
-#### 示例 (curl, 非流式, 带参数)
+#### Example (curl, non-streaming, with parameters)
 
 ```bash
 curl -X POST http://127.0.0.1:2048/v1/chat/completions \
@@ -255,7 +255,7 @@ curl -X POST http://127.0.0.1:2048/v1/chat/completions \
 }'
 ```
 
-#### 示例 (curl, 使用思考模式, 不限制预算)
+#### Example (curl, using thinking mode, no budget limit)
 
 ```bash
 curl -X POST http://127.0.0.1:2048/v1/chat/completions \
@@ -263,14 +263,14 @@ curl -X POST http://127.0.0.1:2048/v1/chat/completions \
 -d '{
   "model": "gemini-flash-latest",
   "messages": [
-    {"role": "user", "content": "解释量子纠缠的原理，并思考其在量子计算中的应用"}
+    {"role": "user", "content": "Explain the principles of quantum entanglement and consider its applications in quantum computing"}
   ],
   "stream": false,
   "reasoning_effort": "none"
 }'
 ```
 
-#### 示例 (curl, 流式, 带参数)
+#### Example (curl, streaming, with parameters)
 
 ```bash
 curl -X POST http://127.0.0.1:2048/v1/chat/completions \
@@ -287,7 +287,7 @@ curl -X POST http://127.0.0.1:2048/v1/chat/completions \
 }' --no-buffer
 ```
 
-#### 示例 (Python requests)
+#### Example (Python requests)
 
 ```python
 import requests
@@ -339,179 +339,149 @@ else:
         print(f"Error: {response.status_code}\n{response.text}")
 ```
 
-### 模型列表
+### Model List
 
-**端点**: `GET /v1/models`
+**Endpoint**: `GET /v1/models`
 
-- 返回 AI Studio 页面上检测到的可用模型列表，以及一个代理本身的默认模型条目。
-- 现在会尝试从 AI Studio 动态获取模型列表。如果获取失败，会返回一个后备模型。
-- 支持 [`excluded_models.txt`](../excluded_models.txt) 文件，用于从列表中排除特定的模型 ID。
-- 注入模型功能已不再支持
-<!-- - **🆕 脚本注入模型**: 如果启用了脚本注入功能，列表中还会包含通过油猴脚本注入的自定义模型，这些模型会标记为 `"injected": true`。
+- Returns the list of available models detected on the AI Studio page, as well as a default model entry for the proxy itself.
+- Now attempts to dynamically fetch the model list from AI Studio. If fetching fails, returns a fallback model.
+- Supports [`excluded_models.txt`](../excluded_models.txt) file to exclude specific model IDs from the list.
+- Injected model feature is no longer supported
 
-**脚本注入模型特点**:
+### API Information
 
-- 模型 ID 格式：注入的模型会自动移除 `models/` 前缀，如 `models/kingfall-ab-test` 变为 `kingfall-ab-test`
-- 标识字段：包含 `"injected": true` 字段用于识别
-- 所有者标识：`"owned_by": "ai_studio_injected"`
-- 完全兼容：可以像普通模型一样通过 API 调用
+**Endpoint**: `GET /api/info`
 
-**示例响应**:
+- Returns API configuration information such as Base URL and model name.
 
-```json
-{
-  "object": "list",
-  "data": [
-    {
-      "id": "kingfall-ab-test",
-      "object": "model",
-      "created": 1703123456,
-      "owned_by": "ai_studio_injected",
-      "display_name": "👑 Kingfall",
-      "description": "Kingfall model - Advanced reasoning capabilities",
-      "injected": true
-    }
-  ]
-}
-``` -->
+### Health Check
 
-### API 信息
+**Endpoint**: `GET /health`
 
-**端点**: `GET /api/info`
+- Returns server running status (Playwright, browser connection, page status, Worker status, queue length).
 
-- 返回 API 配置信息，如基础 URL 和模型名称。
+### Queue Status
 
-### 健康检查
+**Endpoint**: `GET /v1/queue`
 
-**端点**: `GET /health`
+- Returns detailed information about the current request queue.
 
-- 返回服务器运行状态（Playwright, 浏览器连接, 页面状态, Worker 状态, 队列长度）。
+### Cancel Request
 
-### 队列状态
+**Endpoint**: `POST /v1/cancel/{req_id}`
 
-**端点**: `GET /v1/queue`
+- Attempts to cancel requests still waiting in the queue for processing.
 
-- 返回当前请求队列的详细信息。
+### API Key Management Endpoints
 
-### 取消请求
+#### Get Key List
 
-**端点**: `POST /v1/cancel/{req_id}`
+**Endpoint**: `GET /api/keys`
 
-- 尝试取消仍在队列中等待处理的请求。
+- Returns the list of all API keys configured on the server
+- **Note**: Server returns complete keys, masking is handled by Web UI frontend
+- **No Authentication Required**: This endpoint doesn't require API key authentication
 
-### API 密钥管理端点
+#### Test Key
 
-#### 获取密钥列表
+**Endpoint**: `POST /api/keys/test`
 
-**端点**: `GET /api/keys`
+- Validates whether a specified API key is valid
+- Request body: `{"key": "your-api-key"}`
+- Returns: `{"success": true, "valid": true/false, "message": "..."}`
+- **No Authentication Required**: This endpoint doesn't require API key authentication
 
-- 返回服务器上配置的所有 API 密钥列表
-- **注意**: 服务器返回完整密钥，打码显示由 Web UI 前端处理
-- **无需认证**: 此端点不需要 API 密钥认证
+#### Add Key
 
-#### 测试密钥
+**Endpoint**: `POST /api/keys`
 
-**端点**: `POST /api/keys/test`
+- Adds a new API key to the server
+- Request body: `{"key": "your-new-api-key"}`
+- Key requirements: At least 8 characters, cannot duplicate
+- **No Authentication Required**: This endpoint doesn't require API key authentication
 
-- 验证指定的 API 密钥是否有效
-- 请求体：`{"key": "your-api-key"}`
-- 返回：`{"success": true, "valid": true/false, "message": "..."}`
-- **无需认证**: 此端点不需要 API 密钥认证
+#### Delete Key
 
-#### 添加密钥
+**Endpoint**: `DELETE /api/keys`
 
-**端点**: `POST /api/keys`
+- Deletes a specified API key from the server
+- Request body: `{"key": "key-to-delete"}`
+- **No Authentication Required**: This endpoint doesn't require API key authentication
 
-- 向服务器添加新的 API 密钥
-- 请求体：`{"key": "your-new-api-key"}`
-- 密钥要求：至少 8 个字符，不能重复
-- **无需认证**: 此端点不需要 API 密钥认证
+## Configure Client (Open WebUI Example)
 
-#### 删除密钥
+1. Open Open WebUI.
+2. Go to "Settings" -> "Connections".
+3. In the "Models" section, click "Add Model".
+4. **Model Name**: Enter your desired name, e.g., `aistudio-gemini-py`.
+5. **API Base URL**: Enter the proxy server address, e.g., `http://127.0.0.1:2048/v1` (if server is on another machine, replace `127.0.0.1` with its IP and ensure the port is accessible).
+6. **API Key**: Leave blank or enter any character (server doesn't validate).
+7. Save settings.
+8. Now you should be able to select the model you configured in step 1 in Open WebUI and start chatting. If previously configured, may need to refresh or reselect the model to apply the new API base address.
 
-**端点**: `DELETE /api/keys`
+## Important Notes
 
-- 从服务器删除指定的 API 密钥
-- 请求体：`{"key": "key-to-delete"}`
-- **无需认证**: 此端点不需要 API 密钥认证
+### Three-tier Response Acquisition Mechanism & Parameter Control
 
-## 配置客户端 (以 Open WebUI 为例)
+- **Response Acquisition Priority**: The project uses a three-tier response acquisition mechanism to ensure high availability and best performance:
 
-1. 打开 Open WebUI。
-2. 进入 "设置" -> "连接"。
-3. 在 "模型" 部分，点击 "添加模型"。
-4. **模型名称**: 输入你想要的名字，例如 `aistudio-gemini-py`。
-5. **API 基础 URL**: 输入代理服务器的地址，例如 `http://127.0.0.1:2048/v1` (如果服务器在另一台机器，用其 IP 替换 `127.0.0.1`，并确保端口可访问)。
-6. **API 密钥**: 留空或输入任意字符 (服务器不验证)。
-7. 保存设置。
-8. 现在，你应该可以在 Open WebUI 中选择你在第一步中配置的模型名称并开始聊天了。如果之前配置过，可能需要刷新或重新选择模型以应用新的 API 基地址。
+  1. **Integrated Streaming Proxy Service (Stream Proxy)**:
+     - Enabled by default, listens on port `3120` (configurable via `STREAM_PORT` in `.env` file)
+     - Provides best performance and stability, directly processes AI Studio requests
+     - Supports basic parameter passing, no browser interaction needed
+  2. **External Helper Service**:
+     - Optional configuration, enabled via `--helper <endpoint_url>` parameter or `.env` configuration
+     - Requires valid authentication file (`auth_profiles/active/*.json`) to extract `SAPISID` Cookie
+     - Serves as backup for streaming proxy
+  3. **Playwright Page Interaction**:
+     - Final fallback, obtains responses through browser automation
+     - Supports complete parameter control and model switching
+     - Obtains responses by simulating user operations (edit/copy buttons)
 
-## 重要提示
+- **Parameter Control Details**:
 
-### 三层响应获取机制与参数控制
+  - **Streaming Proxy Mode**: Supports basic parameters (`model`, `temperature`, `max_tokens`, etc.), optimal performance
+  - **Helper Service Mode**: Parameter support depends on specific implementation of external Helper service
+  - **Playwright Mode**: Full support for all parameters, including `temperature`, `max_output_tokens`, `top_p`, `stop`, `reasoning_effort`, `tools`, etc.
 
-- **响应获取优先级**: 项目采用三层响应获取机制，确保高可用性和最佳性能：
+- **Model Management**:
 
-  1. **集成流式代理服务 (Stream Proxy)**:
-     - 默认启用，监听端口 `3120` (可通过 `.env` 文件的 `STREAM_PORT` 配置)
-     - 提供最佳性能和稳定性，直接处理 AI Studio 请求
-     - 支持基础参数传递，无需浏览器交互
-  2. **外部 Helper 服务**:
-     - 可选配置，通过 `--helper <endpoint_url>` 参数或 `.env` 配置启用
-     - 需要有效的认证文件 (`auth_profiles/active/*.json`) 提取 `SAPISID` Cookie
-     - 作为流式代理的备用方案
-  3. **Playwright 页面交互**:
-     - 最终后备方案，通过浏览器自动化获取响应
-     - 支持完整的参数控制和模型切换
-     - 通过模拟用户操作（编辑/复制按钮）获取响应
+  - `model` field in API requests is used to switch models in AI Studio page
+  - Supports dynamic model list fetching and model ID validation
+  - [`excluded_models.txt`](../excluded_models.txt) file can exclude specific model IDs
 
-- **参数控制详解**:
+- **🆕 Script Injection Feature v3.0**:
+  - Uses Playwright native network interception, 100% reliability
+  - Directly parses model data from userscript, no config file maintenance needed
+  - Frontend-backend model data completely synchronized, injected models marked as `"injected": true`
+  - See [Script Injection Guide](script_injection_guide.md) for details
 
-  - **流式代理模式**: 支持基础参数 (`model`, `temperature`, `max_tokens` 等)，性能最优
-  - **Helper 服务模式**: 参数支持取决于外部 Helper 服务的具体实现
-  - **Playwright 模式**: 完整支持所有参数，包括 `temperature`, `max_output_tokens`, `top_p`, `stop`, `reasoning_effort`, `tools` 等
+### Client Manages History
 
-- **模型管理**:
+**Client manages history, proxy doesn't support in-UI editing**: The client is responsible for maintaining the complete chat history and sending it to the proxy. The proxy server itself doesn't support editing or forking historical messages within the AI Studio interface; it always processes the complete message list sent by the client and then sends it to the AI Studio page.
 
-  - API 请求中的 `model` 字段用于在 AI Studio 页面切换模型
-  - 支持动态模型列表获取和模型 ID 验证
-  - [`excluded_models.txt`](../excluded_models.txt) 文件可排除特定模型 ID
+## Compatibility Notes
 
-- **🆕 脚本注入功能 v3.0**:
-  - 使用 Playwright 原生网络拦截，100% 可靠性
-  - 直接从油猴脚本解析模型数据，无需配置文件维护
-  - 前后端模型数据完全同步，注入模型标记为 `"injected": true`
-  - 详见 [脚本注入指南](script_injection_guide.md)
+### Python Version Compatibility
 
-### 客户端管理历史
+- **Recommended Version**: Python 3.10+ or 3.11+ (recommended for production)
+- **Minimum Requirement**: Python 3.9 (all features fully supported)
+- **Docker Environment**: Python 3.10 (default version in container)
+- **Fully Supported**: Python 3.9, 3.10, 3.11, 3.12, 3.13
+- **Dependency Management**: Managed via Poetry, ensures version consistency
 
-**客户端管理历史，代理不支持 UI 内编辑**: 客户端负责维护完整的聊天记录并将其发送给代理。代理服务器本身不支持在 AI Studio 界面中对历史消息进行编辑或分叉操作；它总是处理客户端发送的完整消息列表，然后将其发送到 AI Studio 页面。
+### API Compatibility
 
-## 兼容性说明
+- **OpenAI API**: Fully compatible with OpenAI v1 API standard, supports all mainstream clients
+- **FastAPI**: Based on version 0.115.12, includes latest performance optimizations and feature enhancements
+- **HTTP Protocol**: Supports HTTP/1.1 and HTTP/2, complete async processing
+- **Authentication Method**: Supports Bearer Token and X-API-Key header authentication, OpenAI standard compatible
+- **Streaming Response**: Full support for Server-Sent Events (SSE) streaming output
 
-### Python 版本兼容性
+## Next Steps
 
-- **推荐版本**: Python 3.10+ 或 3.11+ (生产环境推荐)
-- **最低要求**: Python 3.9 (所有功能完全支持)
-- **Docker 环境**: Python 3.10 (容器内默认版本)
-- **完全支持**: Python 3.9, 3.10, 3.11, 3.12, 3.13
-- **依赖管理**: 使用 Poetry 管理，确保版本一致性
+After API usage configuration is complete, please refer to:
 
-### API 兼容性
-
-- **OpenAI API**: 完全兼容 OpenAI v1 API 标准，支持所有主流客户端
-- **FastAPI**: 基于 0.115.12 版本，包含最新性能优化和功能增强
-- **HTTP 协议**: 支持 HTTP/1.1 和 HTTP/2，完整的异步处理
-- **认证方式**: 支持 Bearer Token 和 X-API-Key 头部认证，OpenAI 标准兼容
-- **流式响应**: 完整支持 Server-Sent Events (SSE) 流式输出
-- **FastAPI**: 基于 0.111.0 版本，支持现代异步特性
-- **HTTP 协议**: 支持 HTTP/1.1 和 HTTP/2
-- **认证方式**: 支持 Bearer Token 和 X-API-Key 头部认证
-
-## 下一步
-
-API 使用配置完成后，请参考：
-
-- [Web UI 使用指南](webui-guide.md)
-- [故障排除指南](troubleshooting.md)
-- [日志控制指南](logging-control.md)
+- [Web UI Guide](webui-guide.md)
+- [Troubleshooting Guide](troubleshooting.md)
+- [Logging Control Guide](logging-control.md)

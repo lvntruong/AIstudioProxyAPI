@@ -1,233 +1,233 @@
 # AI Studio Proxy Server (Javascript Version - DEPRECATED)
 
-**⚠️ 警告：此 Javascript 版本 (`server.cjs`, `auto_connect_aistudio.cjs`) 已被弃用且不再维护。推荐使用项目根目录下的 Python 版本，该版本采用了模块化架构设计，具有更好的稳定性和可维护性。**
+**⚠️ Warning: This Javascript version (`server.cjs`, `auto_connect_aistudio.cjs`) has been deprecated and is no longer maintained. We recommend using the Python version in the project root directory, which adopts a modular architecture design with better stability and maintainability.**
 
-**📖 查看最新文档**: 请参考项目根目录下的 [`README.md`](../README.md) 了解当前Python版本的完整使用说明。
+**📖 View Latest Documentation**: Please refer to [`README.md`](../README.md) in the project root directory for complete usage instructions for the current Python version.
 
 ---
 
-[点击查看项目使用演示视频](https://drive.google.com/file/d/1efR-cNG2CNboNpogHA1ASzmx45wO579p/view?usp=drive_link)
+[Click to view project demonstration video](https://drive.google.com/file/d/1efR-cNG2CNboNpogHA1ASzmx45wO579p/view?usp=drive_link)
 
-这是一个 Node.js + Playwright 服务器，通过模拟 OpenAI API 的方式来访问 Google AI Studio 网页版，服务器无缝交互转发 Gemini 对话。这使得兼容 OpenAI API 的客户端（如 Open WebUI, NextChat 等）可以使用 AI Studio 的无限额度及能力。
+This is a Node.js + Playwright server that accesses the Google AI Studio web version by simulating the OpenAI API, with seamless interaction forwarding Gemini conversations. This allows OpenAI API-compatible clients (such as Open WebUI, NextChat, etc.) to use AI Studio's unlimited quota and capabilities.
 
-## ✨ 特性 (Javascript 版本)
+## ✨ Features (Javascript Version)
 
-*   **OpenAI API 兼容**: 提供 `/v1/chat/completions` 和 `/v1/models` 端点，兼容大多数 OpenAI 客户端。
-*   **流式响应**: 支持 `stream=true`，实现打字机效果。
-*   **非流式响应**: 支持 `stream=false`，一次性返回完整 JSON 响应。
-*   **系统提示词 (System Prompt)**: 支持通过请求体中的 `messages` 数组的 `system` 角色或额外的 `system_prompt` 字段传递系统提示词。
-*   **内部 Prompt 优化**: 自动包装用户输入，指导 AI Studio 输出特定格式（流式为 Markdown 代码块，非流式为 JSON），并包含起始标记 `<<<START_RESPONSE>>>` 以便解析。
-*   **自动连接脚本 (`auto_connect_aistudio.cjs`)**:
-    *   自动查找并启动 Chrome/Chromium 浏览器，开启调试端口，**并设置特定窗口宽度 (460px)** 以优化布局，确保"清空聊天"按钮可见。
-    *   自动检测并尝试连接已存在的 Chrome 调试实例。
-    *   提供交互式选项，允许用户选择连接现有实例或自动结束冲突进程。
-    *   自动查找或打开 AI Studio 的 `New chat` 页面。
-    *   自动启动 `server.cjs`。
-*   **服务端 (`server.cjs`)**:
-    *   连接到由 `auto_connect_aistudio.cjs` 管理的 Chrome 实例。
-    *   **自动清空上下文**: 当检测到来自客户端的请求可能是"新对话"时（基于消息历史长度），自动模拟点击 AI Studio 页面上的"Clear chat"按钮及其确认对话框，并验证清空效果，以实现更好的会话隔离。
-    *   处理 API 请求，通过 Playwright 操作 AI Studio 页面。
-    *   解析 AI Studio 的响应，提取有效内容。
-    *   提供简单的 Web UI (`/`) 进行基本测试。
-    *   提供健康检查端点 (`/health`)。
-*   **错误快照**: 在 Playwright 操作、响应解析或**清空聊天**出错时，自动在项目根目录下的 `errors/` 目录下保存页面截图和 HTML，方便调试。(注意: Python 版本错误快照在 `errors_py/`)
-*   **依赖检测**: 两个脚本在启动时都会检查所需依赖，并提供安装指导。
-*   **跨平台设计**: 旨在支持 macOS, Linux 和 Windows (WSL 推荐)。
+*   **OpenAI API Compatible**: Provides `/v1/chat/completions` and `/v1/models` endpoints, compatible with most OpenAI clients.
+*   **Streaming Response**: Supports `stream=true` for typewriter effect.
+*   **Non-streaming Response**: Supports `stream=false` for one-time complete JSON response.
+*   **System Prompt**: Supports passing system prompts through the `system` role in the `messages` array or an additional `system_prompt` field in the request body.
+*   **Internal Prompt Optimization**: Automatically wraps user input, guiding AI Studio to output specific formats (Markdown code blocks for streaming, JSON for non-streaming), including start marker `<<<START_RESPONSE>>>` for parsing.
+*   **Auto-connect Script (`auto_connect_aistudio.cjs`)**:
+    *   Automatically finds and launches Chrome/Chromium browser with debug port enabled, **and sets specific window width (460px)** to optimize layout, ensuring "Clear chat" button visibility.
+    *   Automatically detects and attempts to connect to existing Chrome debug instances.
+    *   Provides interactive options allowing users to choose connecting to existing instance or auto-terminating conflicting processes.
+    *   Automatically finds or opens AI Studio's `New chat` page.
+    *   Automatically starts `server.cjs`.
+*   **Server (`server.cjs`)**:
+    *   Connects to Chrome instance managed by `auto_connect_aistudio.cjs`.
+    *   **Auto-clear Context**: When detecting a request from client might be a "new conversation" (based on message history length), automatically simulates clicking "Clear chat" button and its confirmation dialog on AI Studio page, and verifies clearing effect for better session isolation.
+    *   Handles API requests through Playwright operations on AI Studio page.
+    *   Parses AI Studio responses and extracts valid content.
+    *   Provides simple Web UI (`/`) for basic testing.
+    *   Provides health check endpoint (`/health`).
+*   **Error Snapshots**: Automatically saves page screenshots and HTML in `errors/` directory in project root when Playwright operations, response parsing, or **clear chat** errors occur for debugging. (Note: Python version error snapshots in `errors_py/`)
+*   **Dependency Detection**: Both scripts check required dependencies on startup and provide installation guidance.
+*   **Cross-platform Design**: Designed to support macOS, Linux, and Windows (WSL recommended).
 
-## ⚠️ 重要提示 (Javascript 版本)
+## ⚠️ Important Notes (Javascript Version)
 
-*   **非官方项目**: 本项目与 Google 无关，依赖于对 AI Studio Web 界面的自动化操作，可能因 AI Studio 页面更新而失效。
-*   **自动清空功能的脆弱性**: 自动清空上下文的功能依赖于精确的 UI 元素选择器 (`CLEAR_CHAT_BUTTON_SELECTOR`, `CLEAR_CHAT_CONFIRM_BUTTON_SELECTOR` 在 `server.cjs` 中)。如果 AI Studio 页面结构发生变化，此功能可能会失效。届时需要更新这些选择器。
-*   **不支持历史编辑/分叉**: 即使实现了新对话的上下文清空，本代理仍然无法支持客户端进行历史消息编辑并从该点重新生成对话的功能。AI Studio 内部维护的对话历史是线性的。
-*   **固定窗口宽度**: `auto_connect_aistudio.cjs` 会以固定的宽度 (460px) 启动 Chrome 窗口，以确保清空按钮可见。
-*   **安全性**: 启动 Chrome 时开启了远程调试端口 (默认为 `8848`)，请确保此端口仅在受信任的网络环境中使用，或通过防火墙规则限制访问。切勿将此端口暴露到公网。
-*   **稳定性**: 由于依赖浏览器自动化，其稳定性不如官方 API。长时间运行或频繁请求可能导致页面无响应或连接中断，可能需要重启浏览器或服务器。
-*   **AI Studio 限制**: AI Studio 本身可能有请求频率限制、内容策略限制等，代理服务器无法绕过这些限制。
-*   **参数配置**: **像模型选择、温度、输出长度等参数，需要您直接在 AI Studio 页面的右侧设置面板中进行调整。本代理服务器目前不处理或转发这些通过 API 请求传递的参数。** 您需要预先在 AI Studio Web UI 中设置好所需的模型和参数。
+*   **Unofficial Project**: This project is unrelated to Google, relies on automating the AI Studio Web interface, and may break if AI Studio page updates.
+*   **Auto-clear Functionality Fragility**: Auto-clear context functionality relies on precise UI element selectors (`CLEAR_CHAT_BUTTON_SELECTOR`, `CLEAR_CHAT_CONFIRM_BUTTON_SELECTOR` in `server.cjs`). If AI Studio page structure changes, this functionality may fail and require updating these selectors.
+*   **No Support for History Editing/Forking**: Even with new conversation context clearing implemented, this proxy still cannot support clients editing historical messages and regenerating conversations from that point. AI Studio's internal conversation history is linear.
+*   **Fixed Window Width**: `auto_connect_aistudio.cjs` launches Chrome window with fixed width (460px) to ensure clear button visibility.
+*   **Security**: Chrome is launched with remote debugging port enabled (default `8848`). Ensure this port is only used in trusted network environments, or restrict access through firewall rules. Never expose this port to public networks.
+*   **Stability**: Due to reliance on browser automation, stability is not as good as official APIs. Long-running or frequent requests may cause page unresponsiveness or connection interruption, possibly requiring browser or server restart.
+*   **AI Studio Limitations**: AI Studio itself may have request rate limits, content policy restrictions, etc. The proxy server cannot bypass these limitations.
+*   **Parameter Configuration**: **Parameters like model selection, temperature, output length, etc., need to be adjusted directly in the right-side settings panel of the AI Studio page. This proxy server currently does not process or forward these parameters passed through API requests.** You need to pre-configure desired models and parameters in AI Studio Web UI.
 
-## 🛠️ 配置 (Javascript 版本)
+## 🛠️ Configuration (Javascript Version)
 
-虽然不建议频繁修改，但了解以下常量可能有助于理解脚本行为或在特殊情况下进行调整：
+Although frequent modifications are not recommended, understanding the following constants may help understand script behavior or make adjustments in special cases:
 
 **`auto_connect_aistudio.cjs`:**
 
-*   `DEBUGGING_PORT`: (默认 `8848`) Chrome 浏览器启动时使用的远程调试端口。
-*   `TARGET_URL`: (默认 `'https://aistudio.google.com/prompts/new_chat'`) 脚本尝试打开或导航到的 AI Studio 页面。
-*   `SERVER_SCRIPT_FILENAME`: (默认 `'server.cjs'`) 由此脚本自动启动的 API 服务器文件名。
-*   `CONNECT_TIMEOUT_MS`: (默认 `20000`) 连接到 Chrome 调试端口的超时时间 (毫秒)。
-*   `NAVIGATION_TIMEOUT_MS`: (默认 `35000`) Playwright 等待页面导航完成的超时时间 (毫秒)。
-*   `--window-size=460,...`: 启动 Chrome 时传递的参数，固定宽度以保证 UI 元素（如清空按钮）位置相对稳定。
+*   `DEBUGGING_PORT`: (default `8848`) Remote debugging port used when Chrome browser starts.
+*   `TARGET_URL`: (default `'https://aistudio.google.com/prompts/new_chat'`) AI Studio page the script tries to open or navigate to.
+*   `SERVER_SCRIPT_FILENAME`: (default `'server.cjs'`) API server filename automatically started by this script.
+*   `CONNECT_TIMEOUT_MS`: (default `20000`) Timeout for connecting to Chrome debug port (milliseconds).
+*   `NAVIGATION_TIMEOUT_MS`: (default `35000`) Timeout for Playwright waiting for page navigation completion (milliseconds).
+*   `--window-size=460,...`: Parameter passed when launching Chrome, fixed width to ensure UI element (like clear button) position is relatively stable.
 
 **`server.cjs`:**
 
-*   `SERVER_PORT`: (默认 `2048`) API 服务器监听的端口。
-*   `AI_STUDIO_URL_PATTERN`: (默认 `'aistudio.google.com/'`) 用于识别 AI Studio 页面的 URL 片段。
-*   `RESPONSE_COMPLETION_TIMEOUT`: (默认 `300000`) 等待 AI Studio 响应完成的总超时时间 (毫秒，5分钟)。
-*   `POLLING_INTERVAL`: (默认 `300`) 轮询检查 AI Studio 页面状态的间隔 (毫秒)。
-*   `SILENCE_TIMEOUT_MS`: (默认 `3000`) 判断 AI Studio 是否停止输出的静默超时时间 (毫秒)。
-*   `CLEAR_CHAT_VERIFY_TIMEOUT_MS`: (默认 `5000`) 等待并验证清空聊天操作完成的超时时间 (毫秒)。
-*   **CSS 选择器**: (`INPUT_SELECTOR`, `SUBMIT_BUTTON_SELECTOR`, `RESPONSE_CONTAINER_SELECTOR`, `LOADING_SPINNER_SELECTOR`, `ERROR_TOAST_SELECTOR`, `CLEAR_CHAT_BUTTON_SELECTOR`, `CLEAR_CHAT_CONFIRM_BUTTON_SELECTOR`) 这些常量定义了脚本用于查找页面元素的选择器。**修改这些值需要具备前端知识，并且如果 AI Studio 页面更新，这些是最可能需要调整的部分。**
+*   `SERVER_PORT`: (default `2048`) Port the API server listens on.
+*   `AI_STUDIO_URL_PATTERN`: (default `'aistudio.google.com/'`) URL fragment to identify AI Studio pages.
+*   `RESPONSE_COMPLETION_TIMEOUT`: (default `300000`) Total timeout waiting for AI Studio response completion (milliseconds, 5 minutes).
+*   `POLLING_INTERVAL`: (default `300`) Interval for polling AI Studio page status (milliseconds).
+*   `SILENCE_TIMEOUT_MS`: (default `3000`) Silence timeout to determine if AI Studio stopped outputting (milliseconds).
+*   `CLEAR_CHAT_VERIFY_TIMEOUT_MS`: (default `5000`) Timeout waiting and verifying clear chat operation completion (milliseconds).
+*   **CSS Selectors**: (`INPUT_SELECTOR`, `SUBMIT_BUTTON_SELECTOR`, `RESPONSE_CONTAINER_SELECTOR`, `LOADING_SPINNER_SELECTOR`, `ERROR_TOAST_SELECTOR`, `CLEAR_CHAT_BUTTON_SELECTOR`, `CLEAR_CHAT_CONFIRM_BUTTON_SELECTOR`) These constants define selectors used to find page elements. **Modifying these values requires frontend knowledge, and if AI Studio page updates, these are most likely parts needing adjustment.**
 
-## ⚙️ Prompt 内部处理 (Javascript 版本)
+## ⚙️ Internal Prompt Processing (Javascript Version)
 
-为了让代理能够解析 AI Studio 的输出，`server.cjs` 会在将你的 Prompt 发送到 AI Studio 前进行包装，加入特定的指令，要求 AI：
+To enable the proxy to parse AI Studio output, `server.cjs` wraps your Prompt before sending to AI Studio, adding specific instructions requiring AI to:
 
-1.  **对于非流式请求 (`stream=false`)**: 将整个回复包裹在一个 JSON 对象中，格式为 `{"response": "<<<START_RESPONSE>>>[AI的实际回复]"}`。
-2.  **对于流式请求 (`stream=true`)**: 将整个回复（包括开始和结束）包裹在一个 Markdown 代码块 (```) 中，并在实际回复前加上标记 `<<<START_RESPONSE>>>`，形如：
+1.  **For non-streaming requests (`stream=false`)**: Wrap entire reply in a JSON object, formatted as `{"response": "<<<START_RESPONSE>>>[AI's actual reply]"}`.
+2.  **For streaming requests (`stream=true`)**: Wrap entire reply (including start and end) in a Markdown code block (```), and add marker `<<<START_RESPONSE>>>` before actual reply, like:
     ```markdown
     ```
-    <<<START_RESPONSE>>>[AI的实际回复第一部分]
-    [AI的实际回复第二部分]
+    <<<START_RESPONSE>>>[AI's actual reply part 1]
+    [AI's actual reply part 2]
     ...
     ```
     ```
 
-`server.cjs` 会查找 `<<<START_RESPONSE>>>` 标记来提取真正的回复内容。这意味着你通过 API 得到的回复是经过这个内部处理流程的，AI Studio 页面的原始输出格式会被改变。
+`server.cjs` looks for `<<<START_RESPONSE>>>` marker to extract real reply content. This means the reply you get through API has gone through this internal processing flow, and AI Studio page's original output format will be changed.
 
-## 🚀 开始使用 (Javascript 版本)
+## 🚀 Getting Started (Javascript Version)
 
-### 1. 先决条件
+### 1. Prerequisites
 
-*   **Node.js**: v16 或更高版本。
-*   **NPM / Yarn / PNPM**: 用于安装依赖。
-*   **Google Chrome / Chromium**: 需要安装浏览器本体。
-*   **Google AI Studio 账号**: 并能正常访问和使用。
+*   **Node.js**: v16 or higher.
+*   **NPM / Yarn / PNPM**: For installing dependencies.
+*   **Google Chrome / Chromium**: Need browser installed.
+*   **Google AI Studio Account**: With normal access and usage.
 
-### 2. 安装
+### 2. Installation
 
-1.  **进入弃用版本目录**:
+1.  **Enter deprecated version directory**:
     ```bash
     cd deprecated_javascript_version
     ```
 
-2.  **安装依赖**:
-    根据 `package.json` 文件，脚本运行需要以下核心依赖：
-    *   `express`: Web 框架，用于构建 API 服务器。
-    *   `cors`: 处理跨域资源共享。
-    *   `playwright`: 浏览器自动化库。
-    *   `@playwright/test`: Playwright 的测试库，`server.cjs` 使用其 `expect` 功能进行断言。
+2.  **Install dependencies**:
+    According to `package.json` file, scripts need the following core dependencies:
+    *   `express`: Web framework for building API server.
+    *   `cors`: Handles Cross-Origin Resource Sharing.
+    *   `playwright`: Browser automation library.
+    *   `@playwright/test`: Playwright's testing library, `server.cjs` uses its `expect` functionality for assertions.
 
-    使用你的包管理器安装：
+    Install using your package manager:
     ```bash
     npm install
-    # 或
+    # or
     yarn install
-    # 或
+    # or
     pnpm install
     ```
 
-### 3. 运行
+### 3. Running
 
-只需要运行 `auto_connect_aistudio.cjs` 脚本即可启动所有服务：
+Just run the `auto_connect_aistudio.cjs` script to start all services:
 
 ```bash
 node auto_connect_aistudio.cjs
 ```
 
-这个脚本会执行以下操作：
+This script will perform the following operations:
 
-1.  **检查依赖**: 确认上述 Node.js 模块已安装，且 `server.cjs` 文件存在。
-2.  **检查 Chrome 调试端口 (`8848`)**:
-    *   如果端口空闲，尝试自动查找并启动一个新的 Chrome 实例（窗口宽度固定为 460px），并打开远程调试端口。
-    *   如果端口被占用，询问用户是连接现有实例还是尝试清理端口后启动新实例。
-3.  **连接 Playwright**: 尝试连接到 Chrome 的调试端口 (`http://127.0.0.1:8848`)。
-4.  **管理 AI Studio 页面**: 查找或打开 AI Studio 的 `New chat` 页面 (`https://aistudio.google.com/prompts/new_chat`)，并尝试置于前台。
-5.  **启动 API 服务器**: 如果以上步骤成功，脚本会自动在后台启动 `node server.cjs`。
+1.  **Check Dependencies**: Confirms above Node.js modules are installed and `server.cjs` file exists.
+2.  **Check Chrome Debug Port (`8848`)**:
+    *   If port is free, tries to automatically find and launch a new Chrome instance (window width fixed at 460px) with remote debugging port open.
+    *   If port is occupied, asks user whether to connect to existing instance or try cleaning port then start new instance.
+3.  **Connect Playwright**: Attempts to connect to Chrome's debug port (`http://127.0.0.1:8848`).
+4.  **Manage AI Studio Page**: Finds or opens AI Studio's `New chat` page (`https://aistudio.google.com/prompts/new_chat`) and tries to bring to front.
+5.  **Start API Server**: If above steps succeed, script automatically starts `node server.cjs` in background.
 
-当 `server.cjs` 成功启动并连接到 Playwright 后，您将在终端看到类似以下的输出（来自 `server.cjs`）：
+When `server.cjs` successfully starts and connects to Playwright, you'll see similar output in terminal (from `server.cjs`):
 
 ```
 =============================================================
           🚀 AI Studio Proxy Server (vX.XX - Queue & Auto Clear) 🚀
 =============================================================
-🔗 监听地址: http://localhost:2048
-   - Web UI (测试): http://localhost:2048/
-   - API 端点:   http://localhost:2048/v1/chat/completions
-   - 模型接口:   http://localhost:2048/v1/models
-   - 健康检查:   http://localhost:2048/health
+🔗 Listening at: http://localhost:2048
+   - Web UI (test): http://localhost:2048/
+   - API endpoint:   http://localhost:2048/v1/chat/completions
+   - Models interface:   http://localhost:2048/v1/models
+   - Health check:   http://localhost:2048/health
 -------------------------------------------------------------
-✅ Playwright 连接成功，服务已准备就绪！
+✅ Playwright connected successfully, service ready!
 -------------------------------------------------------------
 ```
-*(版本号可能不同)*
+*(Version number may differ)*
 
-此时，代理服务已准备就绪，监听在 `http://localhost:2048`。
+At this point, proxy service is ready, listening at `http://localhost:2048`.
 
-### 4. 配置客户端 (以 Open WebUI 为例)
+### 4. Configure Client (Open WebUI Example)
 
-1.  打开 Open WebUI。
-2.  进入 "设置" -> "连接"。
-3.  在 "模型" 部分，点击 "添加模型"。
-4.  **模型名称**: 输入你想要的名字，例如 `aistudio-gemini-cjs`。
-5.  **API 基础 URL**: 输入代理服务器的地址，例如 `http://localhost:2048/v1` (注意包含 `/v1`)。
-6.  **API 密钥**: 留空或输入任意字符 (服务器不验证)。
-7.  保存设置。
-8.  现在，你应该可以在 Open WebUI 中选择 `aistudio-gemini-cjs` 模型并开始聊天了。
+1.  Open Open WebUI.
+2.  Go to "Settings" -> "Connections".
+3.  In "Models" section, click "Add Model".
+4.  **Model Name**: Enter your desired name, e.g., `aistudio-gemini-cjs`.
+5.  **API Base URL**: Enter proxy server address, e.g., `http://localhost:2048/v1` (note including `/v1`).
+6.  **API Key**: Leave blank or enter any character (server doesn't validate).
+7.  Save settings.
+8.  Now you should be able to select `aistudio-gemini-cjs` model in Open WebUI and start chatting.
 
-### 5. 使用测试脚本 (可选)
+### 5. Using Test Script (Optional)
 
-本目录下提供了一个 `test.js` 脚本，用于在命令行中直接与代理进行交互式聊天。
+This directory provides a `test.js` script for interactive chatting with proxy directly from command line.
 
-1.  **安装额外依赖**: `test.js` 使用了 OpenAI 的官方 Node.js SDK。
+1.  **Install Extra Dependencies**: `test.js` uses OpenAI's official Node.js SDK.
     ```bash
     npm install openai
-    # 或 yarn add openai / pnpm add openai
+    # or yarn add openai / pnpm add openai
     ```
-2.  **检查配置**: 打开 `test.js`，确认 `LOCAL_PROXY_URL` 指向你的代理服务器地址 (`http://127.0.0.1:2048/v1/`)。`DUMMY_API_KEY` 可以保持不变。
-3.  **运行测试**: 在 `deprecated_javascript_version` 目录下运行：
+2.  **Check Configuration**: Open `test.js`, confirm `LOCAL_PROXY_URL` points to your proxy server address (`http://127.0.0.1:2048/v1/`). `DUMMY_API_KEY` can stay unchanged.
+3.  **Run Test**: In `deprecated_javascript_version` directory, run:
     ```bash
     node test.js
     ```
-    之后就可以在命令行输入问题进行测试了。输入 `exit` 退出。
+    Then you can input questions for testing in command line. Input `exit` to quit.
 
-## 💻 多平台指南 (Javascript 版本)
+## 💻 Multi-platform Guide (Javascript Version)
 
 *   **macOS**:
-    *   `auto_connect_aistudio.cjs` 通常能自动找到 Chrome。
-    *   防火墙可能会提示是否允许 Node.js 接受网络连接，请允许。
+    *   `auto_connect_aistudio.cjs` usually automatically finds Chrome.
+    *   Firewall may prompt whether to allow Node.js to accept network connections, please allow.
 *   **Linux**:
-    *   确保已安装 `google-chrome-stable` 或 `chromium-browser`。
-    *   如果脚本找不到 Chrome，你可能需要修改 `auto_connect_aistudio.cjs` 中的 `getChromePath` 函数，手动指定路径，或者创建一个符号链接 (`/usr/bin/google-chrome`) 指向实际的 Chrome 可执行文件。
-    *   某些 Linux 发行版可能需要安装额外的 Playwright 依赖库，参考 [Playwright Linux 文档](https://playwright.dev/docs/intro#system-requirements)。运行 `npx playwright install-deps` 可能有助于安装。
+    *   Ensure `google-chrome-stable` or `chromium-browser` is installed.
+    *   If script can't find Chrome, you may need to modify `getChromePath` function in `auto_connect_aistudio.cjs` to manually specify path, or create symbolic link (`/usr/bin/google-chrome`) pointing to actual Chrome executable.
+    *   Some Linux distributions may need additional Playwright dependency libraries, see [Playwright Linux Documentation](https://playwright.dev/docs/intro#system-requirements). Running `npx playwright install-deps` may help with installation.
 *   **Windows**:
-    *   **强烈建议使用 WSL (Windows Subsystem for Linux)**。在 WSL 中按照 Linux 指南操作通常更顺畅。
-    *   **直接在 Windows 上运行 (不推荐)**:
-        *   `auto_connect_aistudio.cjs` 可能需要手动修改 `getChromePath` 函数来指定 Chrome 的完整路径 (例如 `C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe`)。注意路径中的反斜杠需要转义 (`\\`)。
-        *   防火墙设置需要允许 Node.js 和 Chrome 监听和连接端口 (`8848` 和 `2048`)。
-        *   由于文件系统和权限差异，可能会遇到未知问题，例如端口检查或进程结束操作 (`taskkill`) 失败。
+    *   **Strongly recommend using WSL (Windows Subsystem for Linux)**. Following Linux guide in WSL usually works more smoothly.
+    *   **Running directly on Windows (not recommended)**:
+        *   `auto_connect_aistudio.cjs` may need manual modification of `getChromePath` function to specify Chrome's full path (e.g., `C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe`). Note backslashes in path need escaping (`\\`).
+        *   Firewall settings need to allow Node.js and Chrome to listen and connect to ports (`8848` and `2048`).
+        *   Due to filesystem and permission differences, may encounter unknown issues, such as port checking or process termination operations (`taskkill`) failing.
 
-## 🔧 故障排除 (Javascript 版本)
+## 🔧 Troubleshooting (Javascript Version)
 
-*   **`auto_connect_aistudio.cjs` 启动失败或报错**:
-    *   **依赖未找到**: 确认运行了 `npm install` 等命令。
-    *   **Chrome 路径找不到**: 确认 Chrome/Chromium 已安装，并按需修改 `getChromePath` 函数或创建符号链接 (Linux)。
-    *   **端口 (`8848`) 被占用且无法自动清理**: 根据脚本提示，使用系统工具（如 `lsof -i :8848` / `tasklist | findstr "8848"`）手动查找并结束占用端口的进程。
-    *   **连接 Playwright 超时**: 确认 Chrome 是否已成功启动并监听 `8848` 端口，防火墙是否阻止本地连接 `127.0.0.1:8848`。查看 `auto_connect_aistudio.cjs` 中的 `CONNECT_TIMEOUT_MS` 是否足够。
-    *   **打开/导航 AI Studio 页面失败**: 检查网络连接，尝试手动在浏览器中打开 `https://aistudio.google.com/prompts/new_chat` 并完成登录。查看 `NAVIGATION_TIMEOUT_MS` 是否足够。
-    *   **窗口大小问题**: 如果 460px 宽度导致问题，可以尝试修改 `auto_connect_aistudio.cjs` 中的 `--window-size` 参数，但这可能影响自动清空功能。
-*   **`server.cjs` 启动时提示端口被占用 (`EADDRINUSE`)**:
-    *   检查是否有其他程序 (包括旧的服务器实例) 正在使用 `2048` 端口。关闭冲突程序或修改 `server.cjs` 中的 `SERVER_PORT`。
-*   **服务器日志显示 Playwright 未就绪或连接失败 (在 `server.cjs` 启动后)**:
-    *   通常意味着 `auto_connect_aistudio.cjs` 启动的 Chrome 实例意外关闭或无响应。检查 Chrome 窗口是否还在，AI Studio 页面是否崩溃。
-    *   尝试关闭所有相关进程（`node` 和 `chrome`），然后重新运行 `node auto_connect_aistudio.cjs`。
-    *   检查根目录下的 `errors/` 目录是否有截图和 HTML 文件，它们可能包含 AI Studio 页面的错误信息或状态。
-*   **客户端 (如 Open WebUI) 无法连接或请求失败**: 
-    *   确认 API 基础 URL 配置正确 (`http://localhost:2048/v1`)。
-    *   检查 `server.cjs` 运行的终端是否有错误输出。
-    *   确保客户端和服务器在同一网络中，且防火墙没有阻止从客户端到服务器 `2048` 端口的连接。
-*   **API 请求返回 5xx 错误**: 
-    *   **503 Service Unavailable / Playwright not ready**: `server.cjs` 无法连接到 Chrome。
-    *   **504 Gateway Timeout**: 请求处理时间超过了 `RESPONSE_COMPLETION_TIMEOUT`。可能是 AI Studio 响应慢或卡住了。
-    *   **502 Bad Gateway / AI Studio Error**: `server.cjs` 在 AI Studio 页面上检测到了错误提示 (`toast` 消息)，或无法正确解析 AI 的响应。检查 `errors/` 快照。
-    *   **500 Internal Server Error**: `server.cjs` 内部发生未捕获的错误。检查服务器日志和 `errors/` 快照。
-*   **AI 回复不完整、格式错误或包含 `<<<START_RESPONSE>>>` 标记**: 
-    *   AI Studio 的 Web UI 输出不稳定。服务器尽力解析，但可能失败。
-    *   非流式请求：如果返回的 JSON 中缺少 `response` 字段或无法解析，服务器可能返回空内容或原始 JSON 字符串。检查 `errors/` 快照确认 AI Studio 页面的实际输出。
-    *   流式请求：如果 AI 未按预期输出 Markdown 代码块或起始标记，流式传输可能提前中断或包含非预期内容。
-    *   尝试调整 Prompt 或稍后重试。
-*   **自动清空上下文失败**:
-    *   服务器日志出现 "清空聊天记录或验证时出错" 或 "验证超时" 的警告。
-    *   **原因**: AI Studio 网页更新导致 `server.cjs` 中的 `CLEAR_CHAT_BUTTON_SELECTOR` 或 `CLEAR_CHAT_CONFIRM_BUTTON_SELECTOR` 失效。
-    *   **解决**: 检查 `errors/` 快照，使用浏览器开发者工具检查实际页面元素，并更新 `server.cjs` 文件顶部的选择器常量。
-    *   **原因**: 清空操作本身耗时超过了 `CLEAR_CHAT_VERIFY_TIMEOUT_MS`。
-    *   **解决**: 如果网络或机器较慢，可以尝试在 `server.cjs` 中适当增加这个超时时间。 
+*   **`auto_connect_aistudio.cjs` startup failure or errors**:
+    *   **Dependencies not found**: Confirm you ran `npm install` etc.
+    *   **Chrome path not found**: Confirm Chrome/Chromium is installed, modify `getChromePath` function or create symbolic link (Linux) as needed.
+    *   **Port (`8848`) occupied and cannot auto-clean**: Per script prompt, use system tools (like `lsof -i :8848` / `tasklist | findstr "8848"`) to manually find and terminate process occupying port.
+    *   **Playwright connection timeout**: Confirm if Chrome successfully started and listening on `8848` port, whether firewall blocks local connection `127.0.0.1:8848`. Check if `CONNECT_TIMEOUT_MS` in `auto_connect_aistudio.cjs` is sufficient.
+    *   **Opening/navigating AI Studio page failed**: Check network connection, try manually opening `https://aistudio.google.com/prompts/new_chat` in browser and completing login. Check if `NAVIGATION_TIMEOUT_MS` is sufficient.
+    *   **Window size issues**: If 460px width causes problems, try modifying `--window-size` parameter in `auto_connect_aistudio.cjs`, but this may affect auto-clear functionality.
+*   **`server.cjs` startup shows port occupied (`EADDRINUSE`)**:
+    *   Check if other programs (including old server instances) are using `2048` port. Close conflicting programs or modify `SERVER_PORT` in `server.cjs`.
+*   **Server logs show Playwright not ready or connection failed (after `server.cjs` starts)**:
+    *   Usually means Chrome instance started by `auto_connect_aistudio.cjs` unexpectedly closed or unresponsive. Check if Chrome window is still there, if AI Studio page crashed.
+    *   Try closing all related processes (`node` and `chrome`), then rerun `node auto_connect_aistudio.cjs`.
+    *   Check root directory `errors/` for screenshots and HTML files, they may contain AI Studio page error messages or status.
+*   **Client (like Open WebUI) cannot connect or requests fail**: 
+    *   Confirm API base URL configured correctly (`http://localhost:2048/v1`).
+    *   Check `server.cjs` running terminal for error output.
+    *   Ensure client and server on same network, and firewall not blocking connections from client to server `2048` port.
+*   **API requests return 5xx errors**: 
+    *   **503 Service Unavailable / Playwright not ready**: `server.cjs` cannot connect to Chrome.
+    *   **504 Gateway Timeout**: Request processing time exceeded `RESPONSE_COMPLETION_TIMEOUT`. Possibly AI Studio responding slowly or stuck.
+    *   **502 Bad Gateway / AI Studio Error**: `server.cjs` detected error prompt (`toast` message) on AI Studio page, or cannot correctly parse AI's response. Check `errors/` snapshots.
+    *   **500 Internal Server Error**: `server.cjs` internal uncaught error occurred. Check server logs and `errors/` snapshots.
+*   **AI reply incomplete, format error, or contains `<<<START_RESPONSE>>>` marker**: 
+    *   AI Studio's Web UI output unstable. Server tries to parse but may fail.
+    *   Non-streaming requests: If returned JSON missing `response` field or cannot parse, server may return empty content or raw JSON string. Check `errors/` snapshots to confirm AI Studio page actual output.
+    *   Streaming requests: If AI doesn't output Markdown code block or start marker as expected, streaming may interrupt early or contain unexpected content.
+    *   Try adjusting Prompt or retrying later.
+*   **Auto-clear context failed**:
+    *   Server log shows "Error clearing chat or verifying" or "Verify timeout" warnings.
+    *   **Reason**: AI Studio webpage updates caused `CLEAR_CHAT_BUTTON_SELECTOR` or `CLEAR_CHAT_CONFIRM_BUTTON_SELECTOR` in `server.cjs` to fail.
+    *   **Solution**: Check `errors/` snapshots, use browser developer tools to inspect actual page elements, and update selector constants at top of `server.cjs` file.
+    *   **Reason**: Clear operation itself took longer than `CLEAR_CHAT_VERIFY_TIMEOUT_MS`.
+    *   **Solution**: If network or machine slow, try appropriately increasing this timeout in `server.cjs`.

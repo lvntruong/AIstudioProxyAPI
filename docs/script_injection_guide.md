@@ -1,150 +1,152 @@
-# 油猴脚本动态挂载功能使用指南
+# Tampermonkey Script Dynamic Mounting Feature User Guide
 
-## 概述
+## Overview
 
-本功能允许您动态挂载油猴脚本来增强 AI Studio 的模型列表，支持自定义模型注入和配置管理。脚本更新后只需重启服务即可生效，无需手动修改代码。
+This feature allows you to dynamically mount Tampermonkey scripts to enhance AI Studio's model list, supporting custom model injection and configuration management. Script updates only require a service restart to take effect, with no need to manually modify code.
 
-**⚠️ 重要更新 (v3.0)**:
-- **革命性改进** - 使用 Playwright 原生网络拦截，彻底解决时序和可靠性问题
-- **双重保障** - Playwright 路由拦截 + JavaScript 脚本注入，确保万无一失
-- **完全改变工作机制** - 现在直接从油猴脚本解析模型列表
-- **移除配置文件依赖** - 不再需要手动维护模型配置文件
-- **自动同步** - 前端和后端使用相同的模型数据源
-- **无适配负担** - 油猴脚本更新时无需手动更新配置
+**⚠️ Important Update (v3.0)**:
+- **Revolutionary Improvement** - Uses Playwright native network interception, completely resolves timing and reliability issues
+- **Dual Guarantee** - Playwright route interception + JavaScript script injection, ensuring foolproof operation
+- **Complete Working Mechanism Change** - Now directly parses model list from Tampermonkey scripts
+- **Removed Configuration File Dependency** - No longer need to manually maintain model configuration files
+- **Automatic Synchronization** - Frontend and backend use the same model data source
+- **No Adaptation Burden** - No need to manually update configuration when Tampermonkey scripts are updated
 
-## 功能特性
+## Feature Highlights
 
-- ✅ **Playwright 原生拦截** - 使用 Playwright 路由拦截，100% 可靠
-- ✅ **双重保障机制** - 网络拦截 + 脚本注入，确保万无一失
-- ✅ **直接脚本解析** - 从油猴脚本中自动解析模型列表
-- ✅ **前后端同步** - 前端和后端使用相同的模型数据源
-- ✅ **零配置维护** - 无需手动维护模型配置文件
-- ✅ **自动适配** - 脚本更新时自动获取新的模型列表
-- ✅ **灵活配置** - 支持环境变量配置
-- ✅ **静默失败** - 脚本文件不存在时静默跳过，不影响主要功能
+- ✅ **Playwright Native Interception** - Uses Playwright route interception, 100% reliable
+- ✅ **Dual Guarantee Mechanism** - Network interception + script injection, ensuring foolproof operation
+- ✅ **Direct Script Parsing** - Automatically parse model list from Tampermonkey scripts
+- ✅ **Frontend-Backend Synchronization** - Frontend and backend use the same model data source
+- ✅ **Zero Configuration Maintenance** - No need to manually maintain model configuration files
+- ✅ **Automatic Adaptation** - Automatically obtain new model list when scripts are updated
+- ✅ **Flexible Configuration** - Support for environment variable configuration
+- ✅ **Silent Failure** - Silently skips when script file does not exist, does not affect main functionality
 
-## 配置说明
+## Configuration Instructions
 
-### 环境变量配置
+### Environment Variable Configuration
 
-在 `.env` 文件中添加以下配置：
+Add the following configuration to the `.env` file:
 
 ```bash
-# 是否启用脚本注入功能
+# Whether to enable script injection feature
 ENABLE_SCRIPT_INJECTION=true
 
-# 油猴脚本文件路径（相对于项目根目录）
-# 模型数据直接从此脚本文件中解析，无需额外配置文件
+# Tampermonkey script file path (relative to project root directory)
+# Model data is directly parsed from this script file, no additional configuration files needed
 USERSCRIPT_PATH=browser_utils/more_modles.js
 ```
 
-### 工作原理说明
+### Working Principle Explanation
 
-**新的工作机制 (v2.0)**:
+**New Working Mechanism (v2.0)**:
 
 ```
-油猴脚本 → 前端直接注入 + 后端解析模型列表 → API同步
+Tampermonkey Script → Frontend Direct Injection + Backend Parse Model List → API Synchronization
+     ↓
+Frontend Script Injection → Page Display Enhancement
 ```
 
-1. **前端**: 直接注入原始油猴脚本到浏览器页面
-2. **后端**: 解析脚本中的 `MODELS_TO_INJECT` 数组
-3. **同步**: 将解析出的模型添加到API模型列表
+1. **Frontend**: Directly inject original Tampermonkey script into browser page
+2. **Backend**: Parse `MODELS_TO_INJECT` array from script
+3. **Synchronization**: Add parsed models to API model list
 
-**优势**:
-- ✅ **单一数据源** - 模型数据直接从油猴脚本解析，无需配置文件
-- ✅ **自动同步** - 脚本更新时自动获取新模型，保持前后端一致
-- ✅ **完美适配** - 与油猴脚本显示效果100%一致（emoji、版本号等）
-- ✅ **零维护成本** - 无需为脚本更新做任何适配工作
+**Advantages**:
+- ✅ **Single Data Source** - Model data directly parsed from Tampermonkey script, no configuration files needed
+- ✅ **Automatic Synchronization** - Automatically obtain new models when script is updated, keeping frontend and backend consistent
+- ✅ **Perfect Adaptation** - 100% consistent with Tampermonkey script display effects (emoji, version numbers, etc.)
+- ✅ **Zero Maintenance Cost** - No adaptation work needed for script updates
 
-## 使用方法
+## Usage Instructions
 
-### 1. 启用脚本注入
+### 1. Enable Script Injection
 
-确保在 `.env` 文件中设置：
+Ensure the following is set in the `.env` file:
 ```bash
 ENABLE_SCRIPT_INJECTION=true
 ```
 
-### 2. 准备脚本文件 (必需)
+### 2. Prepare Script File (Required)
 
-将您的油猴脚本放在 `browser_utils/more_modles.js`（或您在 `USERSCRIPT_PATH` 中指定的路径）。
+Place your Tampermonkey script at `browser_utils/more_modles.js` (or the path you specified in `USERSCRIPT_PATH`).
 
-**⚠️ 脚本文件必须存在，否则不会执行任何注入操作。**
+**⚠️ Script file must exist, otherwise no injection operations will be performed.**
 
-### 3. 启动服务
+### 3. Start Service
 
-正常启动 AI Studio Proxy 服务，系统将：
+Start the AI Studio Proxy service normally, the system will:
 
-1. **前端注入** - 直接将油猴脚本注入到浏览器页面
-2. **后端解析** - 自动解析脚本中的模型列表
-3. **API同步** - 将解析出的模型添加到API响应中
+1. **Frontend Injection** - Directly inject Tampermonkey script into browser page
+2. **Backend Parsing** - Automatically parse model list from script
+3. **API Synchronization** - Add parsed models to API response
 
-**就这么简单！** 无需任何配置文件维护。
+**It's that simple!** No configuration file maintenance needed.
 
-### 4. 验证注入效果
+### 4. Verify Injection Effect
 
-- **前端**: 在AI Studio页面上可以看到注入的模型
-- **API**: 通过 `/v1/models` 端点可以获取包含注入模型的完整列表
+- **Frontend**: Injected models can be seen on the AI Studio page
+- **API**: Complete list including injected models can be obtained through the `/v1/models` endpoint
 
-**注意**: 如果脚本文件不存在，系统会静默跳过注入操作，不会显示错误信息。
+**Note**: If script file does not exist, the system will silently skip injection operations without displaying error messages.
 
-### 🚀 革命性改进 (v3.0)
+### 🚀 Revolutionary Improvement (v3.0)
 
-**问题**: JavaScript 脚本拦截存在时序问题和浏览器安全限制，可能无法可靠地拦截网络请求。
+**Problem**: JavaScript script interception has timing issues and browser security limitations, may not reliably intercept network requests.
 
-**解决方案**: 使用 Playwright 原生的网络拦截功能 (`context.route()`)，在网络层面直接拦截和修改响应，彻底解决可靠性问题。
+**Solution**: Use Playwright native network interception functionality (`context.route()`), directly intercept and modify responses at the network layer, completely resolving reliability issues.
 
-**技术细节**:
-- 使用 `context.route("**/*", handler)` 拦截所有请求
-- 在网络层面识别和修改模型列表响应
-- 不依赖浏览器 JavaScript 环境
-- 同时保留脚本注入作为备用方案
+**Technical Details**:
+- Use `context.route("**/*", handler)` to intercept all requests
+- Identify and modify model list responses at the network layer
+- Does not depend on browser JavaScript environment
+- Also retain script injection as a backup solution
 
-**核心优势**:
-- 🎯 **100% 可靠** - 不受浏览器安全策略影响
-- ⚡ **更早拦截** - 在网络层面拦截，比 JavaScript 更早
-- 🛡️ **双重保障** - 网络拦截 + 脚本注入，确保万无一失
+**Core Advantages**:
+- 🎯 **100% Reliable** - Not affected by browser security policies
+- ⚡ **Earlier Interception** - Intercepts at network layer, earlier than JavaScript
+- 🛡️ **Dual Guarantee** - Network interception + script injection, ensuring foolproof operation
 
-## 工作原理
+## How It Works
 
-### 🔄 双重拦截机制
+### 🔄 Dual Interception Mechanism
 
-1. **启用检查** - 检查 `ENABLE_SCRIPT_INJECTION` 环境变量
-2. **脚本存在性验证** - 检查油猴脚本文件是否存在
-3. **Playwright 路由拦截** - 使用 `context.route()` 拦截所有网络请求
-4. **模型列表请求识别** - 检测包含 `alkalimakersuite` 和 `ListModels` 的请求
-5. **响应修改** - 直接修改模型列表响应，注入自定义模型
-6. **脚本注入备用** - 同时注入 JavaScript 脚本作为备用方案
-7. **后端解析** - 使用JSON解析技术解析脚本中的 `MODELS_TO_INJECT` 数组
-8. **API集成** - 将解析出的模型（保留原始emoji和版本信息）添加到后端模型列表
+1. **Enable Check** - Check `ENABLE_SCRIPT_INJECTION` environment variable
+2. **Script Existence Verification** - Check if Tampermonkey script file exists
+3. **Playwright Route Interception** - Use `context.route()` to intercept all network requests
+4. **Model List Request Identification** - Detect requests containing `alkalimakersuite` and `ListModels`
+5. **Response Modification** - Directly modify model list response, inject custom models
+6. **Script Injection Backup** - Simultaneously inject JavaScript script as backup solution
+7. **Backend Parsing** - Use JSON parsing techniques to parse `MODELS_TO_INJECT` array from script
+8. **API Integration** - Add parsed models (retaining original emoji and version information) to backend model list
 
-### 🎯 技术优势
+### 🎯 Technical Advantages
 
-- ✅ **Playwright 原生拦截** - 不受浏览器安全限制，100% 可靠
-- ✅ **更早的拦截时机** - 在网络层面拦截，比 JavaScript 更早
-- ✅ **双重保障** - 网络拦截失败时，JavaScript 脚本作为备用
-- ✅ **单一数据源** - 油猴脚本是唯一的模型定义源
-- ✅ **自动同步** - 前端和后端自动保持一致
-- ✅ **零维护** - 脚本更新时无需任何手动操作
-- ✅ **向后兼容** - 支持现有的油猴脚本格式
+- ✅ **Playwright Native Interception** - Not subject to browser security limitations, 100% reliable
+- ✅ **Earlier Interception Timing** - Intercepts at network layer, earlier than JavaScript
+- ✅ **Dual Guarantee** - JavaScript script serves as backup when network interception fails
+- ✅ **Single Data Source** - Tampermonkey script is the only model definition source
+- ✅ **Automatic Synchronization** - Frontend and backend automatically stay consistent
+- ✅ **Zero Maintenance** - No manual operations needed when scripts are updated
+- ✅ **Backward Compatible** - Supports existing Tampermonkey script formats
 
-## 重要说明 ⚠️
+## Important Notes ⚠️
 
-### 前端和后端双重注入
+### Frontend and Backend Dual Injection
 
-本功能实现了**前端和后端的双重模型注入**：
+This feature implements **dual model injection for frontend and backend**:
 
-1. **前端注入** - 油猴脚本在浏览器页面上显示注入的模型
-2. **后端注入** - API服务器的模型列表也包含注入的模型
+1. **Frontend Injection** - Tampermonkey script displays injected models on browser page
+2. **Backend Injection** - API server's model list also includes injected models
 
-这确保了：
-- ✅ 在AI Studio页面上可以看到注入的模型
-- ✅ 通过API调用时可以使用注入的模型
-- ✅ 前端显示和后端API保持一致
+This ensures:
+- ✅ Injected models can be seen on AI Studio page
+- ✅ Injected models can be used when calling through API
+- ✅ Frontend display and backend API remain consistent
 
-### 模型调用说明
+### Model Calling Instructions
 
-注入的模型可以正常通过API调用，例如：
+Injected models can be called normally through the API, for example:
 
 ```bash
 curl -X POST http://localhost:2048/v1/chat/completions \
@@ -156,97 +158,97 @@ curl -X POST http://localhost:2048/v1/chat/completions \
   }'
 ```
 
-## 日志输出
+## Log Output
 
-启用脚本注入后，您将在日志中看到类似输出：
+After enabling script injection, you will see similar output in the logs:
 
 ```
-# 网络拦截相关日志
-设置网络拦截和脚本注入...
-成功设置模型列表网络拦截
-成功解析 6 个模型从油猴脚本
+# Network interception related logs
+Setting up network interception and script injection...
+Successfully set up model list network interception
+Successfully parsed 6 models from Tampermonkey script
 
-# 模型列表响应处理时的日志
-捕获到潜在的模型列表响应来自: https://alkalimakersuite.googleapis.com/...
-添加了 6 个注入的模型到API模型列表
-成功解析和更新模型列表。总共解析模型数: 12
+# Logs when processing model list response
+Captured potential model list response from: https://alkalimakersuite.googleapis.com/...
+Added 6 injected models to API model list
+Successfully parsed and updated model list. Total models parsed: 12
 
-# 解析出的模型示例
+# Examples of parsed models
 👑 Kingfall (Script v1.6)
 ✨ Gemini 2.5 Pro 03-25 (Script v1.6)
 🦁 Goldmane (Script v1.6)
 ```
 
-## 故障排除
+## Troubleshooting
 
-### 脚本注入失败
+### Script Injection Failure
 
-1. **检查文件路径** - 确保 `USERSCRIPT_PATH` 指向的文件存在
-2. **检查文件权限** - 确保脚本文件可读
-3. **查看日志** - 检查详细的错误信息
+1. **Check file path** - Ensure the file pointed to by `USERSCRIPT_PATH` exists
+2. **Check file permissions** - Ensure script file is readable
+3. **View logs** - Check detailed error information
 
-### 模型解析失败
+### Model Parsing Failure
 
-1. **脚本格式** - 确保油猴脚本中的 `MODELS_TO_INJECT` 数组格式正确
-2. **必需字段** - 确保每个模型都有 `name` 和 `displayName` 字段
-3. **JavaScript语法** - 确保脚本文件是有效的JavaScript格式
+1. **Script format** - Ensure `MODELS_TO_INJECT` array in Tampermonkey script has correct format
+2. **Required fields** - Ensure each model has `name` and `displayName` fields
+3. **JavaScript syntax** - Ensure script file is in valid JavaScript format
 
-### 禁用脚本注入
+### Disable Script Injection
 
-如果遇到问题，可以临时禁用脚本注入：
+If you encounter problems, you can temporarily disable script injection:
 
 ```bash
 ENABLE_SCRIPT_INJECTION=false
 ```
 
-## 高级用法
+## Advanced Usage
 
-### 自定义脚本路径
+### Custom Script Path
 
-您可以使用不同的脚本文件：
+You can use different script files:
 
 ```bash
 USERSCRIPT_PATH=custom_scripts/my_script.js
 ```
 
-### 多套脚本
+### Multiple Script Sets
 
-通过修改 `USERSCRIPT_PATH` 可以使用不同的油猴脚本：
+You can use different Tampermonkey scripts by modifying `USERSCRIPT_PATH`:
 
 ```bash
 USERSCRIPT_PATH=custom_scripts/production_models.js
 ```
 
-### 版本管理
+### Version Management
 
-系统会自动解析脚本中的版本信息，保持与油猴脚本完全一致的显示效果，包括emoji和版本标识。
+The system will automatically parse version information from scripts, maintaining display effects completely consistent with Tampermonkey scripts, including emoji and version identifiers.
 
-## 注意事项
+## Considerations
 
-1. **重启生效** - 脚本文件更新后需要重启服务
-2. **浏览器缓存** - 如果模型列表没有更新，尝试刷新页面或清除浏览器缓存
-3. **兼容性** - 确保您的油猴脚本与当前的 AI Studio 页面结构兼容
-4. **性能影响** - 大量模型注入可能影响页面加载性能
-5. **显示一致性** - 系统确保前端显示与油猴脚本效果100%一致
+1. **Restart to Take Effect** - Service needs to be restarted after script file updates
+2. **Browser Cache** - If model list does not update, try refreshing the page or clearing browser cache
+3. **Compatibility** - Ensure your Tampermonkey script is compatible with the current AI Studio page structure
+4. **Performance Impact** - Injecting large numbers of models may affect page loading performance
+5. **Display Consistency** - System ensures frontend display is 100% consistent with Tampermonkey script effects
 
-## 示例配置
+## Example Configuration
 
-完整的 `.env` 配置示例：
+Complete `.env` configuration example:
 
 ```bash
-# 基础配置
+# Basic configuration
 PORT=2048
 ENABLE_SCRIPT_INJECTION=true
 
-# 脚本配置
+# Script configuration
 USERSCRIPT_PATH=browser_utils/more_modles.js
 
-# 其他配置...
+# Other configurations...
 ```
 
-## 技术细节
+## Technical Details
 
-- **脚本管理器类** - `ScriptManager` 负责所有脚本相关操作
-- **配置集成** - 与现有的配置系统无缝集成
-- **错误恢复** - 脚本注入失败不会影响主要功能
-- **日志记录** - 详细的操作日志便于调试
+- **Script Manager Class** - `ScriptManager` is responsible for all script-related operations
+- **Configuration Integration** - Seamlessly integrates with existing configuration system
+- **Error Recovery** - Script injection failure does not affect main functionality
+- **Logging** - Detailed operation logs for easy debugging

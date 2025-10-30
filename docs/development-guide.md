@@ -1,146 +1,146 @@
-# 开发者指南
+# Developer Guide
 
-本文档面向希望参与项目开发、贡献代码或深度定制功能的开发者。
+This document is for developers who wish to participate in project development, contribute code, or deeply customize functionality.
 
-## 🛠️ 开发环境设置
+## 🛠️ Development Environment Setup
 
-### 前置要求
+### Prerequisites
 
-- **Python**: >=3.9, <4.0 (推荐 3.10+ 以获得最佳性能)
-- **Poetry**: 现代化 Python 依赖管理工具
-- **Node.js**: >=16.0 (用于 Pyright 类型检查，可选)
-- **Git**: 版本控制
+- **Python**: >=3.9, <4.0 (3.10+ recommended for best performance)
+- **Poetry**: Modern Python dependency management tool
+- **Node.js**: >=16.0 (for Pyright type checking, optional)
+- **Git**: Version control
 
-### 快速开始
+### Quick Start
 
 ```bash
-# 1. 克隆项目
+# 1. Clone project
 git clone https://github.com/CJackHwang/AIstudioProxyAPI.git
 cd AIstudioProxyAPI
 
-# 2. 安装 Poetry (如果尚未安装)
+# 2. Install Poetry (if not already installed)
 curl -sSL https://install.python-poetry.org | python3 -
 
-# 3. 安装项目依赖 (包括开发依赖)
+# 3. Install project dependencies (including dev dependencies)
 poetry install --with dev
 
-# 4. 激活虚拟环境
+# 4. Activate virtual environment
 poetry env activate
 
-# 5. 安装 Pyright (可选，用于类型检查)
+# 5. Install Pyright (optional, for type checking)
 npm install -g pyright
 ```
 
-## 📁 项目结构
+## 📁 Project Structure
 
 ```
 AIstudioProxyAPI/
-├── api_utils/              # FastAPI 应用核心模块
-│   ├── app.py             # FastAPI 应用入口
-│   ├── routers/           # API 路由（按职责拆分）
-│   ├── routers/           # 端点在此按职责维护（已弃用 routes.py）
-│   ├── request_processor.py # 请求处理逻辑
-│   ├── queue_worker.py    # 队列工作器
-│   └── auth_utils.py      # 认证工具
-├── browser_utils/          # 浏览器自动化模块
-│   ├── page_controller.py # 页面控制器
-│   ├── model_management.py # 模型管理
-│   ├── script_manager.py  # 脚本注入管理
-│   └── operations.py      # 浏览器操作
-├── config/                 # 配置管理模块
-│   ├── settings.py        # 主要设置
-│   ├── constants.py       # 常量定义
-│   ├── timeouts.py        # 超时配置
-│   └── selectors.py       # CSS 选择器
-├── models/                 # 数据模型
-│   ├── chat.py           # 聊天相关模型
-│   ├── exceptions.py     # 异常定义
-│   └── logging.py        # 日志模型
-├── stream/                 # 流式代理服务
-│   ├── main.py           # 代理服务入口
-│   ├── proxy_server.py   # 代理服务器
-│   └── interceptors.py   # 请求拦截器
-├── logging_utils/          # 日志工具
-├── docs/                   # 文档目录
-├── docker/                 # Docker 相关文件
-├── pyproject.toml         # Poetry 配置文件
-├── pyrightconfig.json     # Pyright 类型检查配置
-├── .env.example           # 环境变量模板
-└── README.md              # 项目说明
+├── api_utils/              # FastAPI application core module
+│   ├── app.py             # FastAPI application entry
+│   ├── routers/           # API routes (separated by responsibility)
+│   ├── routers/           # Endpoints maintained here by responsibility (routes.py deprecated)
+│   ├── request_processor.py # Request processing logic
+│   ├── queue_worker.py    # Queue worker
+│   └── auth_utils.py      # Authentication utilities
+├── browser_utils/          # Browser automation module
+│   ├── page_controller.py # Page controller
+│   ├── model_management.py # Model management
+│   ├── script_manager.py  # Script injection management
+│   └── operations.py      # Browser operations
+├── config/                 # Configuration management module
+│   ├── settings.py        # Main settings
+│   ├── constants.py       # Constant definitions
+│   ├── timeouts.py        # Timeout configuration
+│   └── selectors.py       # CSS selectors
+├── models/                 # Data models
+│   ├── chat.py           # Chat-related models
+│   ├── exceptions.py     # Exception definitions
+│   └── logging.py        # Logging models
+├── stream/                 # Streaming proxy service
+│   ├── main.py           # Proxy service entry
+│   ├── proxy_server.py   # Proxy server
+│   └── interceptors.py   # Request interceptors
+├── logging_utils/          # Logging utilities
+├── docs/                   # Documentation directory
+├── docker/                 # Docker-related files
+├── pyproject.toml         # Poetry configuration file
+├── pyrightconfig.json     # Pyright type checking configuration
+├── .env.example           # Environment variable template
+└── README.md              # Project description
 ```
 
-## 🔧 依赖管理 (Poetry)
+## 🔧 Dependency Management (Poetry)
 
-### Poetry 基础命令
+### Poetry Basic Commands
 
 ```bash
-# 查看项目信息
+# View project info
 poetry show
 
-# 查看依赖树
+# View dependency tree
 poetry show --tree
 
-# 添加新依赖
+# Add new dependency
 poetry add package_name
 
-# 添加开发依赖
+# Add development dependency
 poetry add --group dev package_name
 
-# 移除依赖
+# Remove dependency
 poetry remove package_name
 
-# 更新依赖
+# Update dependencies
 poetry update
 
-# 更新特定依赖
+# Update specific dependency
 poetry update package_name
 
-# 导出 requirements.txt (兼容性)
+# Export requirements.txt (compatibility)
 poetry export -f requirements.txt --output requirements.txt
 ```
 
-### 依赖分组
+### Dependency Grouping
 
-项目使用 Poetry 的依赖分组功能：
+Project uses Poetry's dependency grouping feature:
 
 ```toml
 [tool.poetry.dependencies]
-# 生产依赖
+# Production dependencies
 python = ">=3.9,<4.0"
 fastapi = "==0.115.12"
-# ... 其他生产依赖
+# ... other production dependencies
 
 [tool.poetry.group.dev.dependencies]
-# 开发依赖 (可选安装)
+# Development dependencies (optional install)
 pytest = "^7.0.0"
 black = "^23.0.0"
 isort = "^5.12.0"
 ```
 
-### 虚拟环境管理
+### Virtual Environment Management
 
 ```bash
-# 查看虚拟环境信息
+# View virtual environment info
 poetry env info
 
-# 查看虚拟环境路径
+# View virtual environment path
 poetry env info --path
 
-# 激活虚拟环境
+# Activate virtual environment
 poetry env activate
 
-# 在虚拟环境中运行命令
+# Run commands in virtual environment
 poetry run python script.py
 
-# 删除虚拟环境
+# Remove virtual environment
 poetry env remove python
 ```
 
-## 🔍 类型检查 (Pyright)
+## 🔍 Type Checking (Pyright)
 
-### Pyright 配置
+### Pyright Configuration
 
-项目使用 `pyrightconfig.json` 进行类型检查配置：
+Project uses `pyrightconfig.json` for type checking configuration:
 
 ```json
 {
@@ -158,211 +158,211 @@ poetry env remove python
 }
 ```
 
-### 使用 Pyright
+### Using Pyright
 
 ```bash
-# 安装 Pyright
+# Install Pyright
 npm install -g pyright
 
-# 检查整个项目
+# Check entire project
 pyright
 
-# 检查特定文件
+# Check specific file
 pyright api_utils/app.py
 
-# 监视模式 (文件变化时自动检查)
+# Watch mode (auto-check on file changes)
 pyright --watch
 ```
 
-### 类型注解最佳实践
+### Type Annotation Best Practices
 
 ```python
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel
 
-# 函数类型注解
+# Function type annotations
 def process_request(data: Dict[str, Any]) -> Optional[str]:
-    """处理请求数据"""
+    """Process request data"""
     return data.get("message")
 
-# 类型别名
+# Type aliases
 ModelConfig = Dict[str, Any]
 ResponseData = Dict[str, str]
 
-# Pydantic 模型
+# Pydantic models
 class ChatRequest(BaseModel):
     message: str
     model: Optional[str] = None
     temperature: float = 0.7
 
-## 🧭 新增端点规范（Routers）
+## 🧭 New Endpoint Specification (Routers)
 
-- 新增端点请在 `api_utils/routers/` 下创建对应模块，保持单一职责。
-- 在 `api_utils/routers/__init__.py` 中重导出端点，便于 `app.py` 一处集中注册。
-- 遵循错误统一：优先使用 `api_utils.error_utils` 构造 HTTPException。
-- 环境变量读取统一使用 `config.get_environment_variable`。
+- For new endpoints, create corresponding modules under `api_utils/routers/` to maintain single responsibility.
+- Re-export endpoints in `api_utils/routers/__init__.py` for centralized registration in `app.py`.
+- Follow unified error handling: prioritize using `api_utils.error_utils` to construct HTTPException.
+- Environment variable reading uniformly uses `config.get_environment_variable`.
 
-## ❗ 错误处理规范
+## ❗ Error Handling Specification
 
-- 499：客户端断开/取消（`client_disconnected`/`client_cancelled`）
-- 502：上游/Playwright 失败（`upstream_error`）
-- 503：服务不可用（`service_unavailable`）
-- 504：处理超时（`processing_timeout`）
-- 4xx/5xx：其余使用 `bad_request`/`server_error` 或 `http_error` 指定
+- 499: Client disconnect/cancel (`client_disconnected`/`client_cancelled`)
+- 502: Upstream/Playwright failure (`upstream_error`)
+- 503: Service unavailable (`service_unavailable`)
+- 504: Processing timeout (`processing_timeout`)
+- 4xx/5xx: Others use `bad_request`/`server_error` or `http_error` to specify
 ```
 
-## 🧪 测试
+## 🧪 Testing
 
-### 运行测试
+### Running Tests
 
 ```bash
-# 运行所有测试
+# Run all tests
 poetry run pytest
 
-# 运行特定测试文件
+# Run specific test file
 poetry run pytest tests/test_api.py
 
-# 运行测试并生成覆盖率报告
+# Run tests and generate coverage report
 poetry run pytest --cov=api_utils --cov-report=html
 ```
 
-### 测试结构
+### Test Structure
 
 ```
 tests/
-├── conftest.py           # 测试配置
-├── test_api.py          # API 测试
-├── test_browser.py      # 浏览器功能测试
-└── test_config.py       # 配置测试
+├── conftest.py           # Test configuration
+├── test_api.py          # API tests
+├── test_browser.py      # Browser functionality tests
+└── test_config.py       # Configuration tests
 ```
 
-## 🔄 开发工作流程
+## 🔄 Development Workflow
 
-### 1. 代码格式化
+### 1. Code Formatting
 
 ```bash
-# 使用 Black 格式化代码
+# Use Black to format code
 poetry run black .
 
-# 使用 isort 整理导入
+# Use isort to organize imports
 poetry run isort .
 
-# 检查代码风格
+# Check code style
 poetry run flake8 .
 ```
 
-### 2. 类型检查
+### 2. Type Checking
 
 ```bash
-# 运行类型检查
+# Run type checking
 pyright
 
-# 或使用 mypy (如果安装)
+# Or use mypy (if installed)
 poetry run mypy .
 ```
 
-### 3. 测试
+### 3. Testing
 
 ```bash
-# 运行测试
+# Run tests
 poetry run pytest
 
-# 运行测试并检查覆盖率
+# Run tests and check coverage
 poetry run pytest --cov
 ```
 
-### 4. 提交代码
+### 4. Committing Code
 
 ```bash
-# 添加文件
+# Add files
 git add .
 
-# 提交 (建议使用规范的提交信息)
-git commit -m "feat: 添加新功能"
+# Commit (recommend using conventional commit messages)
+git commit -m "feat: add new feature"
 
-# 推送
+# Push
 git push origin feature-branch
 ```
 
-## 📝 代码规范
+## 📝 Code Standards
 
-### 命名规范
+### Naming Conventions
 
-- **文件名**: 使用下划线分隔 (`snake_case`)
-- **类名**: 使用驼峰命名 (`PascalCase`)
-- **函数名**: 使用下划线分隔 (`snake_case`)
-- **常量**: 使用大写字母和下划线 (`UPPER_CASE`)
+- **File names**: Use underscore separation (`snake_case`)
+- **Class names**: Use camel case (`PascalCase`)
+- **Function names**: Use underscore separation (`snake_case`)
+- **Constants**: Use uppercase letters and underscores (`UPPER_CASE`)
 
-### 文档字符串
+### Docstrings
 
 ```python
 def process_chat_request(request: ChatRequest) -> ChatResponse:
     """
-    处理聊天请求
+    Process chat request
     
     Args:
-        request: 聊天请求对象
+        request: Chat request object
         
     Returns:
-        ChatResponse: 聊天响应对象
+        ChatResponse: Chat response object
         
     Raises:
-        ValidationError: 当请求数据无效时
-        ProcessingError: 当处理失败时
+        ValidationError: When request data is invalid
+        ProcessingError: When processing fails
     """
     pass
 ```
 
-## 🚀 部署和发布
+## 🚀 Deployment and Release
 
-### 构建项目
+### Building Project
 
 ```bash
-# 构建分发包
+# Build distribution package
 poetry build
 
-# 检查构建结果
+# Check build results
 ls dist/
 ```
 
-### Docker 开发
+### Docker Development
 
 ```bash
-# 构建开发镜像
+# Build development image
 docker build -f docker/Dockerfile.dev -t aistudio-dev .
 
-# 运行开发容器
+# Run development container
 docker run -it --rm -v $(pwd):/app aistudio-dev bash
 ```
 
-## 🤝 贡献指南
+## 🤝 Contribution Guidelines
 
-### 提交 Pull Request
+### Submitting Pull Requests
 
-1. Fork 项目
-2. 创建功能分支: `git checkout -b feature/amazing-feature`
-3. 提交更改: `git commit -m 'feat: 添加惊人的功能'`
-4. 推送分支: `git push origin feature/amazing-feature`
-5. 创建 Pull Request
+1. Fork the project
+2. Create feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'feat: add amazing feature'`
+4. Push branch: `git push origin feature/amazing-feature`
+5. Create Pull Request
 
-### 代码审查清单
+### Code Review Checklist
 
-- [ ] 代码遵循项目规范
-- [ ] 添加了必要的测试
-- [ ] 测试通过
-- [ ] 类型检查通过
-- [ ] 文档已更新
-- [ ] 变更日志已更新
+- [ ] Code follows project conventions
+- [ ] Added necessary tests
+- [ ] Tests pass
+- [ ] Type checking passes
+- [ ] Documentation updated
+- [ ] Changelog updated
 
-## 📞 获取帮助
+## 📞 Getting Help
 
-- **GitHub Issues**: 报告 Bug 或请求功能
-- **GitHub Discussions**: 技术讨论和问答
-- **开发者文档**: 查看详细的 API 文档
+- **GitHub Issues**: Report bugs or request features
+- **GitHub Discussions**: Technical discussions and Q&A
+- **Developer Documentation**: View detailed API documentation
 
-## 🔗 相关资源
+## 🔗 Related Resources
 
-- [Poetry 官方文档](https://python-poetry.org/docs/)
-- [Pyright 官方文档](https://github.com/microsoft/pyright)
-- [FastAPI 官方文档](https://fastapi.tiangolo.com/)
-- [Playwright 官方文档](https://playwright.dev/python/)
+- [Poetry Official Documentation](https://python-poetry.org/docs/)
+- [Pyright Official Documentation](https://github.com/microsoft/pyright)
+- [FastAPI Official Documentation](https://fastapi.tiangolo.com/)
+- [Playwright Official Documentation](https://playwright.dev/python/)

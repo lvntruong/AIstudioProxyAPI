@@ -1,107 +1,107 @@
-# 故障排除指南
+# Troubleshooting Guide
 
-本文档提供 AI Studio Proxy API 项目常见问题的解决方案和调试方法，涵盖安装、配置、运行、API 使用等各个方面。
+This document provides solutions and debugging methods for common issues in the AI Studio Proxy API project, covering installation, configuration, runtime, API usage, and more.
 
-## 快速诊断
+## Quick Diagnostics
 
-在深入具体问题之前，可以先进行快速诊断：
+Before diving into specific issues, you can perform a quick diagnosis:
 
-### 1. 检查服务状态
+### 1. Check Service Status
 
 ```bash
-# 检查服务是否正常运行
+# Check if service is running normally
 curl http://127.0.0.1:2048/health
 
-# 检查API信息
+# Check API information
 curl http://127.0.0.1:2048/api/info
 ```
 
-### 2. 检查配置文件
+### 2. Check Configuration Files
 
 ```bash
-# 检查 .env 文件是否存在
+# Check if .env file exists
 ls -la .env
 
-# 检查关键配置项
+# Check key configuration items
 grep -E "(PORT|SCRIPT_INJECTION|LOG_LEVEL)" .env
 ```
 
-### 3. 查看日志
+### 3. View Logs
 
 ```bash
-# 查看最新日志
+# View latest logs
 tail -f logs/app.log
 
-# 查看错误日志
+# View error logs
 grep -i error logs/app.log
 ```
 
-## 安装相关问题
+## Installation Issues
 
-### Python 版本兼容性问题
+### Python Version Compatibility Issues
 
-**Python 版本过低**:
+**Python version too low**:
 
-- **最低要求**: Python 3.9+
-- **推荐版本**: Python 3.10+ 或 3.11+
-- **检查版本**: `python --version`
+- **Minimum requirement**: Python 3.9+
+- **Recommended version**: Python 3.10+ or 3.11+
+- **Check version**: `python --version`
 
-**常见版本问题**:
+**Common version issues**:
 
 ```bash
-# Python 3.8 或更低版本可能出现的错误
+# Errors that may occur with Python 3.8 or lower versions
 TypeError: 'type' object is not subscriptable
-SyntaxError: invalid syntax (类型提示相关)
+SyntaxError: invalid syntax (type hint related)
 
-# 解决方案：升级 Python 版本
-# macOS (使用 Homebrew)
+# Solution: Upgrade Python version
+# macOS (using Homebrew)
 brew install python@3.11
 
 # Ubuntu/Debian
 sudo apt update && sudo apt install python3.11
 
-# Windows: 从 python.org 下载安装
+# Windows: Download and install from python.org
 ```
 
-**虚拟环境版本问题**:
+**Virtual environment version issues**:
 
 ```bash
-# 检查虚拟环境中的 Python 版本
+# Check Python version in virtual environment
 python -c "import sys; print(sys.version)"
 
-# 使用指定版本创建虚拟环境
+# Create virtual environment with specified version
 python3.11 -m venv venv
 source venv/bin/activate  # Linux/macOS
 # venv\Scripts\activate  # Windows
 ```
 
-### `pip install camoufox[geoip]` 失败
+### `pip install camoufox[geoip]` Failure
 
-- 可能是网络问题或缺少编译环境。尝试不带 `[geoip]` 安装 (`pip install camoufox`)。
+- May be due to network issues or missing compilation environment. Try installing without `[geoip]` (`pip install camoufox`).
 
-### `camoufox fetch` 失败
+### `camoufox fetch` Failure
 
-- 常见原因是网络问题或 SSL 证书验证失败。
-- 可以尝试运行 [`python fetch_camoufox_data.py`](../fetch_camoufox_data.py) 脚本，它会尝试禁用 SSL 验证来下载 (有安全风险，仅在确认网络环境可信时使用)。
+- Common causes are network issues or SSL certificate verification failure.
+- You can try running the [`python fetch_camoufox_data.py`](../fetch_camoufox_data.py) script, which will attempt to download with SSL verification disabled (has security risks, only use when you trust the network environment).
 
-### `playwright install-deps` 失败
+### `playwright install-deps` Failure
 
-- 通常是 Linux 系统缺少必要的库。仔细阅读错误信息，根据提示安装缺失的系统包 (如 `libgbm-dev`, `libnss3` 等)。
+- Usually due to Linux system missing necessary libraries. Read the error message carefully and install missing system packages as prompted (such as `libgbm-dev`, `libnss3`, etc.).
 
-## 启动相关问题
+## Startup Issues
 
-### `launch_camoufox.py` 启动报错
+### `launch_camoufox.py` Startup Error
 
-- 检查 Camoufox 是否已通过 `camoufox fetch` 正确下载。
-- 查看终端输出，是否有来自 Camoufox 库的具体错误信息。
-- 确保没有其他 Camoufox 或 Playwright 进程冲突。
+- Check if Camoufox has been correctly downloaded via `camoufox fetch`.
+- View terminal output for specific error messages from the Camoufox library.
+- Ensure no other conflicting Camoufox or Playwright processes.
 
-### 端口被占用
+### Port Already in Use
 
-如果 [`server.py`](../server.py) 启动时提示端口 (`2048`) 被占用：
+If [`server.py`](../server.py) startup indicates port (`2048`) is already in use:
 
-- 如果使用 [`gui_launcher.py`](../gui_launcher.py) 启动，它会尝试自动检测并提示终止占用进程。
-- 手动查找并结束占用进程：
+- If using [`gui_launcher.py`](../gui_launcher.py) to start, it will automatically detect and prompt to terminate the occupying process.
+- Manually find and terminate the occupying process:
 
   ```bash
   # Windows
@@ -111,25 +111,25 @@ source venv/bin/activate  # Linux/macOS
   lsof -i :2048
   ```
 
-- 或修改 [`launch_camoufox.py`](../launch_camoufox.py) 的 `--server-port` 参数。
+- Or modify the `--server-port` parameter of [`launch_camoufox.py`](../launch_camoufox.py).
 
-### Camoufox 启动时 proxy 错误
+### Camoufox Proxy Error at Startup
 
-**问题现象**: 未配置代理环境变量时，Camoufox 启动失败：
+**Problem symptom**: Camoufox fails to start when proxy environment variables are not configured:
 
 ```
 Error: proxy: expected object, got null
 ```
 
-**原因**: Camoufox 0.4.11 的 utils.py 会无条件传递 proxy 参数给 Playwright，即使值为 None。
+**Cause**: Camoufox 0.4.11's utils.py unconditionally passes the proxy parameter to Playwright, even when the value is None.
 
-**修复方法**: 修改 Camoufox 源码文件：
+**Fix method**: Modify the Camoufox source code file:
 
 ```
 /usr/local/lib/python3.10/site-packages/camoufox/utils.py
 ```
 
-在 `launch_options` 函数中，将：
+In the `launch_options` function, change:
 
 ```python
 return {
@@ -139,300 +139,300 @@ return {
 }
 ```
 
-改为：
+to:
 
 ```python
 result = {
-    ...  # 删除 "proxy": proxy,其他配置保持不变
+    ...  # Remove "proxy": proxy, keep other configurations
 }
 if proxy is not None:
     result["proxy"] = proxy
 return result
 ```
 
-## 认证相关问题
+## Authentication Issues
 
-### 认证失败 (特别是无头模式)
+### Authentication Failure (Especially in Headless Mode)
 
-**最常见**: `auth_profiles/active/` 下的 `.json` 文件已过期或无效。
+**Most common**: `.json` files under `auth_profiles/active/` have expired or are invalid.
 
-**解决方案**:
+**Solution**:
 
-1. 删除 `active` 下的文件
-2. 重新运行 [`python launch_camoufox.py --debug`](../launch_camoufox.py) 生成新的认证文件
-3. 将新文件移动到 `active` 目录
-4. 确认 `active` 目录下只有一个 `.json` 文件
+1. Delete files under `active`
+2. Re-run [`python launch_camoufox.py --debug`](../launch_camoufox.py) to generate new authentication files
+3. Move new files to `active` directory
+4. Confirm only one `.json` file exists in the `active` directory
 
-### 检查认证状态
+### Check Authentication Status
 
-- 查看 [`server.py`](../server.py) 日志（可通过 Web UI 的日志侧边栏查看，或 `logs/app.log`）
-- 看是否明确提到登录重定向
+- View [`server.py`](../server.py) logs (can be viewed through Web UI log sidebar, or `logs/app.log`)
+- Check if login redirect is explicitly mentioned
 
-## 流式代理服务问题
+## Streaming Proxy Service Issues
 
-### 端口冲突
+### Port Conflict
 
-确保流式代理服务使用的端口 (`3120` 或自定义的 `--stream-port`) 未被其他应用占用。
+Ensure the port used by the streaming proxy service (`3120` or custom `--stream-port`) is not occupied by other applications.
 
-### 代理配置问题
+### Proxy Configuration Issues
 
-**推荐使用 .env 配置方式**:
+**Recommended .env configuration method**:
 
 ```env
-# 统一代理配置
+# Unified proxy configuration
 UNIFIED_PROXY_CONFIG=http://127.0.0.1:7890
-# 或禁用代理
+# Or disable proxy
 UNIFIED_PROXY_CONFIG=
 ```
 
-**常见问题**:
+**Common issues**:
 
-- **代理不生效**: 确保在 `.env` 文件中设置 `UNIFIED_PROXY_CONFIG` 或使用 `--internal-camoufox-proxy` 参数
-- **代理冲突**: 使用 `UNIFIED_PROXY_CONFIG=` 或 `--internal-camoufox-proxy ''` 明确禁用代理
-- **代理连接失败**: 检查代理服务器是否可用，代理地址格式是否正确
+- **Proxy not effective**: Ensure `UNIFIED_PROXY_CONFIG` is set in `.env` file or use the `--internal-camoufox-proxy` parameter
+- **Proxy conflict**: Use `UNIFIED_PROXY_CONFIG=` or `--internal-camoufox-proxy ''` to explicitly disable proxy
+- **Proxy connection failure**: Check if proxy server is available and if proxy address format is correct
 
-### 三层响应获取机制问题
+### Three-Layer Response Acquisition Mechanism Issues
 
-**流式响应中断**:
+**Streaming response interruption**:
 
-- 检查集成流式代理状态 (端口 3120)
-- 尝试禁用流式代理测试：在 `.env` 中设置 `STREAM_PORT=0`
-- 查看 `/health` 端点了解各层状态
+- Check integrated streaming proxy status (port 3120)
+- Try disabling streaming proxy for testing: set `STREAM_PORT=0` in `.env`
+- Check `/health` endpoint to understand each layer's status
 
-**响应获取失败**:
+**Response acquisition failure**:
 
-1. **第一层失败**: 检查流式代理服务是否正常运行
-2. **第二层失败**: 验证 Helper 服务配置和认证文件
-3. **第三层失败**: 检查 Playwright 浏览器连接状态
+1. **First layer failure**: Check if streaming proxy service is running normally
+2. **Second layer failure**: Verify Helper service configuration and authentication files
+3. **Third layer failure**: Check Playwright browser connection status
 
-详细说明请参见 [流式处理模式详解](streaming-modes.md)。
+See [Detailed Streaming Processing Modes](streaming-modes.md) for details.
 
-### 自签名证书管理
+### Self-Signed Certificate Management
 
-集成的流式代理服务会在 `certs` 文件夹内生成自签名的根证书。
+The integrated streaming proxy service generates self-signed root certificates in the `certs` folder.
 
-**证书删除与重新生成**:
+**Certificate deletion and regeneration**:
 
-- 可以删除 `certs` 目录下的根证书 (`ca.crt`, `ca.key`)，代码会在下次启动时重新生成
-- **重要**: 删除根证书时，**强烈建议同时删除 `certs` 目录下的所有其他文件**，避免信任链错误
+- You can delete the root certificate (`ca.crt`, `ca.key`) from the `certs` directory, and the code will regenerate them on next startup
+- **Important**: When deleting the root certificate, **it is strongly recommended to also delete all other files in the `certs` directory** to avoid trust chain errors
 
-## API 请求问题
+## API Request Issues
 
-### 5xx / 499 错误
+### 5xx / 499 Errors
 
-- **503 Service Unavailable**: [`server.py`](../server.py) 未完全就绪
-- **504 Gateway Timeout**: AI Studio 响应慢或处理超时
-- **502 Bad Gateway**: AI Studio 页面返回错误。检查 `errors_py/` 快照
-- **500 Internal Server Error**: [`server.py`](../server.py) 内部错误。检查日志和 `errors_py/` 快照
-- **499 Client Closed Request**: 客户端提前断开连接
+- **503 Service Unavailable**: [`server.py`](../server.py) not fully ready
+- **504 Gateway Timeout**: AI Studio response is slow or processing timeout
+- **502 Bad Gateway**: AI Studio page returned an error. Check `errors_py/` snapshots
+- **500 Internal Server Error**: [`server.py`](../server.py) internal error. Check logs and `errors_py/` snapshots
+- **499 Client Closed Request**: Client disconnected prematurely
 
-### 客户端无法连接
+### Client Cannot Connect
 
-- 确认 API 基础 URL 配置正确 (`http://<服务器IP或localhost>:端口/v1`，默认端口 2048)
-- 检查 [`server.py`](../server.py) 日志是否有错误
+- Confirm API base URL is configured correctly (`http://<server_IP_or_localhost>:port/v1`, default port 2048)
+- Check [`server.py`](../server.py) logs for errors
 
-### AI 回复不完整/格式错误
+### AI Response Incomplete/Format Error
 
-- AI Studio Web UI 输出不稳定。检查 `errors_py/` 快照
+- AI Studio Web UI output is unstable. Check `errors_py/` snapshots
 
-## 页面交互问题
+## Page Interaction Issues
 
-### 自动清空上下文失败
+### Automatic Context Clearing Failure
 
-- 检查主服务器日志中的警告
-- 很可能是 AI Studio 页面更新导致 [`config/selectors.py`](../config/selectors.py) 中的 CSS 选择器失效
-- 检查 `errors_py/` 快照，对比实际页面元素更新选择器常量
+- Check warnings in main server logs
+- Likely due to AI Studio page updates causing CSS selectors in [`config/selectors.py`](../config/selectors.py) to become invalid
+- Check `errors_py/` snapshots, compare with actual page elements to update selector constants
 
-### AI Studio 页面更新导致功能失效
+### AI Studio Page Update Causes Feature Failure
 
-如果 AI Studio 更新了网页结构或 CSS 类名：
+If AI Studio updates its webpage structure or CSS class names:
 
-1. 检查主服务器日志中的警告或错误
-2. 检查 `errors_py/` 目录下的错误快照
-3. 对比实际页面元素，更新 [`config/selectors.py`](../config/selectors.py) 中对应的 CSS 选择器常量
+1. Check warnings or errors in main server logs
+2. Check error snapshots in the `errors_py/` directory
+3. Compare with actual page elements, update corresponding CSS selector constants in [`config/selectors.py`](../config/selectors.py)
 
-### 模型参数设置未生效
+### Model Parameter Settings Not Effective
 
-这可能是由于 AI Studio 页面的 `localStorage` 中的 `isAdvancedOpen` 未正确设置为 `true`：
+This may be because `isAdvancedOpen` in the AI Studio page's `localStorage` is not correctly set to `true`:
 
-- 代理服务在启动时会尝试自动修正这些设置并重新加载页面
-- 如果问题依旧，可以尝试清除浏览器缓存和 `localStorage` 后重启代理服务
+- The proxy service will attempt to automatically correct these settings and reload the page at startup
+- If the problem persists, try clearing browser cache and `localStorage` and then restart the proxy service
 
-## Web UI 问题
+## Web UI Issues
 
-### 无法显示日志或服务器信息
+### Cannot Display Logs or Server Information
 
-- 检查浏览器开发者工具 (F12) 的控制台和网络选项卡是否有错误
-- 确认 WebSocket 连接 (`/ws/logs`) 是否成功建立
-- 确认 `/health` 和 `/api/info` 端点是否能正常访问
+- Check browser developer tools (F12) console and network tabs for errors
+- Confirm WebSocket connection (`/ws/logs`) is successfully established
+- Confirm `/health` and `/api/info` endpoints are accessible
 
-## API 密钥相关问题
+## API Key Related Issues
 
-### key.txt 文件问题
+### key.txt File Issues
 
-**文件不存在或为空**:
+**File does not exist or is empty**:
 
-- 系统会自动创建空的 `auth_profiles/key.txt` 文件
-- 空文件意味着不需要 API 密钥验证
-- 如需启用验证，手动添加密钥到文件中
+- System will automatically create an empty `auth_profiles/key.txt` file
+- Empty file means no API key verification required
+- If verification is needed, manually add keys to the file
 
-**文件权限问题**:
+**File permission issues**:
 
 ```bash
-# 检查文件权限
+# Check file permissions
 ls -la key.txt
 
-# 修复权限问题
+# Fix permission issues
 chmod 644 key.txt
 ```
 
-**文件格式问题**:
+**File format issues**:
 
-- 确保每行一个密钥，无额外空格
-- 支持空行和以 `#` 开头的注释行
-- 使用 UTF-8 编码保存文件
+- Ensure one key per line, no extra spaces
+- Supports blank lines and comment lines starting with `#`
+- Save file using UTF-8 encoding
 
-### API 认证失败
+### API Authentication Failure
 
-**401 Unauthorized 错误**:
+**401 Unauthorized error**:
 
-- 检查请求头是否包含正确的认证信息
-- 验证密钥是否在 `key.txt` 文件中
-- 确认使用正确的认证头格式：
+- Check if request header includes correct authentication information
+- Verify key exists in `key.txt` file
+- Confirm using correct authentication header format:
   ```bash
   Authorization: Bearer your-api-key
-  # 或
+  # or
   X-API-Key: your-api-key
   ```
 
-**密钥验证逻辑**:
+**Key verification logic**:
 
-- 如果 `key.txt` 为空，所有请求都不需要认证
-- 如果 `key.txt` 有内容，所有 `/v1/*` 请求都需要认证
-- 除外路径：`/v1/models`, `/health`, `/docs` 等
+- If `key.txt` is empty, all requests do not require authentication
+- If `key.txt` has content, all `/v1/*` requests require authentication
+- Excluded paths: `/v1/models`, `/health`, `/docs`, etc.
 
-### Web UI 密钥管理问题
+### Web UI Key Management Issues
 
-**无法验证密钥**:
+**Cannot verify key**:
 
-- 检查输入的密钥格式，确保至少 8 个字符
-- 确认服务器上的 `key.txt` 文件包含该密钥
-- 检查网络连接，确认 `/api/keys/test` 端点可访问
+- Check input key format, ensure at least 8 characters
+- Confirm the key is included in the `key.txt` file on the server
+- Check network connection, confirm `/api/keys/test` endpoint is accessible
 
-**验证成功但无法查看密钥列表**:
+**Verification successful but cannot view key list**:
 
-- 检查浏览器控制台是否有 JavaScript 错误
-- 确认 `/api/keys` 端点返回正确的 JSON 格式数据
-- 尝试刷新页面重新验证
+- Check browser console for JavaScript errors
+- Confirm `/api/keys` endpoint returns correct JSON format data
+- Try refreshing the page and re-verifying
 
-**验证状态丢失**:
+**Verification status lost**:
 
-- 验证状态仅在当前浏览器会话中有效
-- 关闭浏览器或标签页会丢失验证状态
-- 需要重新验证才能查看密钥列表
+- Verification status is only valid in the current browser session
+- Closing browser or tab will lose verification status
+- Need to re-verify to view key list
 
-**密钥显示异常**:
+**Key display abnormal**:
 
-- 确认服务器返回的密钥数据格式正确
-- 检查密钥打码显示功能是否正常工作
-- 验证 `maskApiKey` 函数是否正确执行
+- Confirm server returned key data format is correct
+- Check if key masking display function is working normally
+- Verify `maskApiKey` function is executing correctly
 
-### 客户端配置问题
+### Client Configuration Issues
 
-**Open WebUI 配置**:
+**Open WebUI configuration**:
 
-- API 基础 URL：`http://127.0.0.1:2048/v1`
-- API 密钥：输入有效的密钥或留空（如果服务器不需要认证）
-- 确认端口号与服务器实际监听端口一致
+- API Base URL: `http://127.0.0.1:2048/v1`
+- API Key: Enter a valid key or leave blank (if server does not require authentication)
+- Confirm port number matches the actual server listening port
 
-**其他客户端配置**:
+**Other client configuration**:
 
-- 检查客户端是否支持 `Authorization: Bearer` 认证头
-- 确认客户端正确处理 401 认证错误
-- 验证客户端的超时设置是否合理
+- Check if client supports `Authorization: Bearer` authentication header
+- Confirm client correctly handles 401 authentication errors
+- Verify client timeout settings are reasonable
 
-### 密钥管理最佳实践
+### Key Management Best Practices
 
-**安全建议**:
+**Security recommendations**:
 
-- 定期更换 API 密钥
-- 不要在日志或公开场所暴露完整密钥
-- 使用足够复杂的密钥（建议 16 个字符以上）
-- 限制密钥的使用范围和权限
+- Regularly rotate API keys
+- Do not expose complete keys in logs or public places
+- Use sufficiently complex keys (recommended 16+ characters)
+- Limit key usage scope and permissions
 
-**备份建议**:
+**Backup recommendations**:
 
-- 定期备份 `key.txt` 文件
-- 记录密钥的创建时间和用途
-- 建立密钥轮换机制
+- Regularly backup `key.txt` file
+- Record key creation time and purpose
+- Establish key rotation mechanism
 
-### 对话功能问题
+### Chat Function Issues
 
-- **发送消息后收到 401 错误**: API 密钥认证失败，需要重新验证密钥
-- **无法发送空消息**: 这是正常的安全机制
-- **对话请求失败**: 检查网络连接，确认服务器正常运行
+- **Receive 401 error after sending message**: API key authentication failed, need to re-verify key
+- **Cannot send empty message**: This is a normal security mechanism
+- **Chat request failed**: Check network connection, confirm server is running normally
 
-## 脚本注入问题 🆕
+## Script Injection Issues 🆕
 
-### 脚本注入功能未启用
+### Script Injection Feature Not Enabled
 
-**检查配置**:
+**Check configuration**:
 
 ```bash
-# 检查 .env 文件中的配置
+# Check configuration in .env file
 grep SCRIPT_INJECTION .env
 grep USERSCRIPT_PATH .env
 ```
 
-**常见问题**:
+**Common issues**:
 
-- `ENABLE_SCRIPT_INJECTION=false` - 功能被禁用
-- 脚本文件路径不正确
-- 脚本文件不存在或无法读取
+- `ENABLE_SCRIPT_INJECTION=false` - Feature is disabled
+- Script file path is incorrect
+- Script file does not exist or cannot be read
 
-**解决方案**:
+**Solution**:
 
 ```bash
-# 启用脚本注入
+# Enable script injection
 echo "ENABLE_SCRIPT_INJECTION=true" >> .env
 
-# 检查脚本文件是否存在
+# Check if script file exists
 ls -la browser_utils/more_modles.js
 
-# 检查文件权限
+# Check file permissions
 chmod 644 browser_utils/more_modles.js
 ```
 
-### 模型未显示在列表中
+### Models Not Displayed in List
 
-**前端检查**:
+**Frontend check**:
 
-1. 打开浏览器开发者工具 (F12)
-2. 查看控制台是否有 JavaScript 错误
-3. 检查网络选项卡中的模型列表请求
+1. Open browser developer tools (F12)
+2. Check console for JavaScript errors
+3. Check model list requests in network tab
 
-**后端检查**:
+**Backend check**:
 
 ```bash
-# 查看脚本注入相关日志
+# View script injection related logs
 python launch_camoufox.py --debug | grep -i "script\|inject\|model"
 
-# 检查 API 响应
+# Check API response
 curl http://localhost:2048/v1/models | jq '.data[] | select(.injected == true)'
 ```
 
-**常见原因**:
+**Common causes**:
 
-- 脚本格式错误，无法解析 `MODELS_TO_INJECT` 数组
-- 网络拦截失败，脚本注入未生效
-- 模型名称格式不正确
+- Script format error, cannot parse `MODELS_TO_INJECT` array
+- Network interception failure, script injection not effective
+- Model name format is incorrect
 
-### 脚本解析失败
+### Script Parsing Failure
 
-**检查脚本格式**:
+**Check script format**:
 
 ```javascript
-// 确保脚本包含正确的模型数组格式
+// Ensure script contains correct model array format
 const MODELS_TO_INJECT = [
   {
     name: "models/your-model-name",
@@ -442,166 +442,166 @@ const MODELS_TO_INJECT = [
 ];
 ```
 
-**调试步骤**:
+**Debugging steps**:
 
-1. 验证脚本文件的 JavaScript 语法
-2. 检查模型数组的格式是否正确
-3. 确认模型名称以 `models/` 开头
+1. Verify JavaScript syntax of script file
+2. Check if model array format is correct
+3. Confirm model names start with `models/`
 
-### 网络拦截失败
+### Network Interception Failure
 
-**检查 Playwright 状态**:
+**Check Playwright status**:
 
-- 确认浏览器上下文正常创建
-- 检查网络路由是否正确设置
-- 验证请求 URL 匹配规则
+- Confirm browser context is created normally
+- Check if network routes are set correctly
+- Verify request URL matching rules
 
-**调试方法**:
+**Debugging method**:
 
 ```bash
-# 启用详细日志查看网络拦截状态
+# Enable verbose logs to view network interception status
 export DEBUG_LOGS_ENABLED=true
 python launch_camoufox.py --debug
 ```
 
-**常见错误**:
+**Common errors**:
 
-- 浏览器上下文创建失败
-- 网络路由设置异常
-- 请求 URL 不匹配拦截规则
+- Browser context creation failure
+- Network route setup abnormal
+- Request URL does not match interception rules
 
-### 模型解析问题
+### Model Parsing Issues
 
-**脚本格式错误**:
+**Script format error**:
 
 ```bash
-# 检查脚本文件语法
+# Check script file syntax
 node -c browser_utils/more_modles.js
 ```
 
-**文件权限问题**:
+**File permission issues**:
 
 ```bash
-# 检查文件权限
+# Check file permissions
 ls -la browser_utils/more_modles.js
 
-# 修复权限
+# Fix permissions
 chmod 644 browser_utils/more_modles.js
 ```
 
-**脚本文件不存在**:
+**Script file does not exist**:
 
-- 系统会静默跳过不存在的脚本文件
-- 检查 `USERSCRIPT_PATH` 环境变量设置
-- 确保脚本文件包含有效的 `MODELS_TO_INJECT` 数组
+- System will silently skip non-existent script files
+- Check `USERSCRIPT_PATH` environment variable setting
+- Ensure script file contains valid `MODELS_TO_INJECT` array
 
-### 性能问题
+### Performance Issues
 
-**脚本注入延迟**:
+**Script injection delay**:
 
-- 网络拦截可能增加轻微延迟
-- 大量模型注入可能影响页面加载
-- 建议限制注入模型数量（< 20 个）
+- Network interception may add slight delay
+- Large number of model injections may affect page loading
+- Recommend limiting injected model count (< 20)
 
-**内存使用**:
+**Memory usage**:
 
-- 脚本内容会被缓存在内存中
-- 大型脚本文件可能增加内存使用
-- 定期重启服务释放内存
+- Script content is cached in memory
+- Large script files may increase memory usage
+- Regularly restart service to free memory
 
-### 调试技巧
+### Debugging Tips
 
-**启用详细日志**:
+**Enable verbose logs**:
 
 ```bash
-# 在 .env 文件中添加
+# Add to .env file
 DEBUG_LOGS_ENABLED=true
 TRACE_LOGS_ENABLED=true
 SERVER_LOG_LEVEL=DEBUG
 ```
 
-**检查注入状态**:
+**Check injection status**:
 
 ```bash
-# 查看脚本注入相关的日志输出
+# View script injection related log output
 tail -f logs/app.log | grep -i "script\|inject"
 ```
 
-**验证模型注入**:
+**Verify model injection**:
 
 ```bash
-# 检查 API 返回的模型列表
+# Check model list returned by API
 curl -s http://localhost:2048/v1/models | jq '.data[] | select(.injected == true) | {id, display_name}'
 ```
 
-### 禁用脚本注入
+### Disable Script Injection
 
-如果遇到严重问题，可以临时禁用脚本注入：
+If you encounter serious issues, you can temporarily disable script injection:
 
 ```bash
-# 方法1：修改 .env 文件
+# Method 1: Modify .env file
 echo "ENABLE_SCRIPT_INJECTION=false" >> .env
 
-# 方法2：使用环境变量
+# Method 2: Use environment variable
 export ENABLE_SCRIPT_INJECTION=false
 python launch_camoufox.py --headless
 
-# 方法3：删除脚本文件（临时）
+# Method 3: Delete script file (temporary)
 mv browser_utils/more_modles.js browser_utils/more_modles.js.bak
 ```
 
-## 日志和调试
+## Logs and Debugging
 
-### 查看详细日志
+### View Detailed Logs
 
-- `logs/app.log`: FastAPI 服务器详细日志
-- `logs/launch_app.log`: 启动器日志
-- Web UI 右侧边栏: 实时显示 `INFO` 及以上级别的日志
+- `logs/app.log`: Detailed FastAPI server logs
+- `logs/launch_app.log`: Launcher logs
+- Web UI right sidebar: Displays real-time logs at `INFO` level and above
 
-### 环境变量控制
+### Environment Variable Control
 
-可以通过环境变量控制日志详细程度：
+You can control log verbosity through environment variables:
 
 ```bash
-# 设置日志级别
+# Set log level
 export SERVER_LOG_LEVEL=DEBUG
 
-# 启用详细调试日志
+# Enable detailed debug logs
 export DEBUG_LOGS_ENABLED=true
 
-# 启用跟踪日志（通常不需要）
+# Enable trace logs (usually not needed)
 export TRACE_LOGS_ENABLED=true
 ```
 
-### 错误快照
+### Error Snapshots
 
-出错时会自动在 `errors_py/` 目录保存截图和 HTML，这些文件对调试很有帮助。
+When errors occur, screenshots and HTML will be automatically saved in the `errors_py/` directory, which are very helpful for debugging.
 
-## 性能问题
+## Performance Issues
 
-### Asyncio 相关错误
+### Asyncio Related Errors
 
-您可能会在日志中看到一些与 `asyncio` 相关的错误信息，特别是在网络连接不稳定时。如果核心代理功能仍然可用，这些错误可能不直接影响主要功能。
+You may see some error messages related to `asyncio` in the logs, especially when network connection is unstable. If core proxy functionality is still available, these errors may not directly affect main functionality.
 
-### 首次访问新主机的性能问题
+### First Access to New Host Performance Issues
 
-当通过流式代理首次访问一个新的 HTTPS 主机时，服务需要动态生成证书，这个过程可能比较耗时。一旦证书生成并缓存后，后续访问会显著加快。
+When accessing a new HTTPS host for the first time through the streaming proxy, the service needs to dynamically generate certificates, which can be time-consuming. Once the certificate is generated and cached, subsequent accesses will be significantly faster.
 
-## 获取帮助
+## Getting Help
 
-如果问题仍未解决：
+If the issue remains unresolved:
 
-1. 查看项目的 [GitHub Issues](https://github.com/CJackHwang/AIstudioProxyAPI/issues)
-2. 提交新的 Issue 并包含：
-   - 详细的错误描述
-   - 相关的日志文件内容
-   - 系统环境信息
-   - 复现步骤
+1. Check the project's [GitHub Issues](https://github.com/CJackHwang/AIstudioProxyAPI/issues)
+2. Submit a new Issue including:
+   - Detailed error description
+   - Relevant log file contents
+   - System environment information
+   - Steps to reproduce
 
-## 下一步
+## Next Steps
 
-故障排除完成后，请参考：
+After completing troubleshooting, please refer to:
 
-- [脚本注入指南](script_injection_guide.md) - 脚本注入功能详细说明
-- [日志控制指南](logging-control.md)
-- [高级配置指南](advanced-configuration.md)
+- [Script Injection Guide](script_injection_guide.md) - Detailed script injection feature instructions
+- [Logging Control Guide](logging-control.md)
+- [Advanced Configuration Guide](advanced-configuration.md)

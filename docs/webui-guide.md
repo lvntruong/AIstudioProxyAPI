@@ -1,198 +1,198 @@
-# Web UI 使用指南
+# Web UI Usage Guide
 
-本项目内置了一个功能丰富的现代化 Web 用户界面，提供聊天测试、状态监控、API 密钥管理等完整功能。
+This project includes a feature-rich modern Web user interface, providing complete functionality including chat testing, status monitoring, and API key management.
 
-## 访问方式
+## Access Method
 
-在浏览器中打开服务器的根地址，默认为 `http://127.0.0.1:2048/`。
+Open the server's root address in a browser, default is `http://127.0.0.1:2048/`.
 
-**端口配置**：
+**Port Configuration**:
 
-- 默认端口：2048
-- 配置方式：在 `.env` 文件中设置 `PORT=2048` 或 `DEFAULT_FASTAPI_PORT=2048`
-- 命令行覆盖：使用 `--server-port` 参数
-- GUI 配置：通过图形启动器直接设置
+- Default port: 2048
+- Configuration method: Set `PORT=2048` or `DEFAULT_FASTAPI_PORT=2048` in `.env` file
+- Command-line override: Use `--server-port` parameter
+- GUI configuration: Set directly through graphical launcher
 
-## 主要功能
+## Main Features
 
-### 聊天界面
+### Chat Interface
 
-- **基本聊天**: 发送消息并接收来自 AI Studio 的回复，支持三层响应获取机制
-- **Markdown 支持**: 支持 Markdown 格式化、代码块高亮和数学公式渲染
-- **自动 API 密钥认证**: 对话请求会自动包含 Bearer token 认证，支持本地存储
-- **智能错误处理**: 针对 401 认证错误、配额超限等提供专门的中文提示信息
-- **输入验证**: 防止发送空消息，双重检查确保内容有效性
-- **流式响应**: 支持实时流式输出，提供类似 ChatGPT 的打字机效果
-- **客户端断开检测**: 智能检测客户端连接状态，优化资源使用
+- **Basic Chat**: Send messages and receive responses from AI Studio, supports three-tier response acquisition mechanism
+- **Markdown Support**: Supports Markdown formatting, code block highlighting, and math formula rendering
+- **Automatic API Key Authentication**: Conversation requests automatically include Bearer token authentication, supports local storage
+- **Smart Error Handling**: Provides specialized Chinese prompts for 401 authentication errors, quota exceeded, etc.
+- **Input Validation**: Prevents sending empty messages, double-checks to ensure content validity
+- **Streaming Response**: Supports real-time streaming output, providing ChatGPT-like typewriter effect
+- **Client Disconnect Detection**: Intelligently detects client connection status, optimizes resource usage
 
-### 服务器信息
+### Server Information
 
-切换到 "服务器信息" 标签页可以查看：
+Switch to the "Server Information" tab to view:
 
-- **API 调用信息**: Base URL、模型名称、认证状态等
-- **服务健康检查**: `/health` 端点的详细状态，包括：
-  - Playwright 连接状态
-  - 浏览器连接状态
-  - 页面就绪状态
-  - 队列工作器状态
-  - 当前队列长度
-- **系统状态**: 三层响应获取机制的状态
-- **实时更新**: 提供 "刷新" 按钮手动更新信息
+- **API Call Information**: Base URL, model name, authentication status, etc.
+- **Service Health Check**: Detailed status from `/health` endpoint, including:
+  - Playwright connection status
+  - Browser connection status
+  - Page ready status
+  - Queue worker status
+  - Current queue length
+- **System Status**: Three-tier response acquisition mechanism status
+- **Real-time Updates**: Provides "Refresh" button for manual information updates
 
-### 安全的 API 密钥管理系统
+### Secure API Key Management System
 
-"设置" 标签页提供完整的密钥管理功能：
+The "Settings" tab provides complete key management functionality:
 
-#### 分级权限查看系统
+#### Tiered Permission Viewing System
 
-**工作原理**:
+**How it Works**:
 
-- **未验证状态**: 只显示基本的密钥输入界面和提示信息
-- **验证成功后**: 显示完整的密钥管理界面，包括服务器密钥列表
+- **Unverified State**: Only displays basic key input interface and prompts
+- **After Successful Verification**: Displays complete key management interface, including server key list
 
-**验证流程**:
+**Verification Process**:
 
-1. 在密钥输入框中输入有效的 API 密钥
-2. 点击"验证密钥"按钮进行验证
-3. 验证成功后，界面自动刷新显示完整功能
-4. 验证状态在浏览器会话期间保持有效
+1. Enter a valid API key in the key input box
+2. Click "Verify Key" button to verify
+3. After successful verification, the interface automatically refreshes to display complete functionality
+4. Verification status remains valid during browser session
 
-#### 密钥管理功能
+#### Key Management Functions
 
-**密钥验证**:
+**Key Verification**:
 
-- 支持验证任意 API 密钥的有效性
-- 验证成功的密钥会自动保存到浏览器本地存储
-- 验证失败会显示具体的错误信息
+- Supports validation of any API key's validity
+- Successfully verified keys are automatically saved to browser local storage
+- Verification failure displays specific error messages
 
-**密钥列表查看**:
+**Key List Viewing**:
 
-- 显示服务器上配置的所有 API 密钥
-- 所有密钥都经过打码处理显示（格式：`xxxx****xxxx`）
-- 显示密钥的添加时间和状态信息
-- 提供单独的密钥验证按钮
+- Displays all API keys configured on the server
+- All keys are masked for display (format: `xxxx****xxxx`)
+- Shows key addition time and status information
+- Provides individual key verification buttons
 
-**安全机制**:
+**Security Mechanisms**:
 
-- **打码显示**: 所有密钥都经过安全打码处理，保护敏感信息
-- **会话保持**: 验证状态仅在当前浏览器会话中有效
-- **本地存储**: 验证成功的密钥保存在浏览器本地存储中
-- **重置功能**: 可随时重置验证状态，重新进行密钥验证
+- **Masked Display**: All keys are securely masked to protect sensitive information
+- **Session Persistence**: Verification status is only valid in current browser session
+- **Local Storage**: Successfully verified keys are saved in browser local storage
+- **Reset Function**: Can reset verification status and re-verify keys at any time
 
-#### 密钥输入界面
+#### Key Input Interface
 
-**自动保存**: 输入框内容会自动保存到浏览器本地存储
-**快捷操作**: 支持回车键快速验证
-**可见性切换**: 提供密钥可见性切换按钮
-**状态指示**: 实时显示当前的验证状态和密钥配置情况
+**Auto-save**: Input box content is automatically saved to browser local storage
+**Quick Operations**: Supports Enter key for quick verification
+**Visibility Toggle**: Provides key visibility toggle button
+**Status Indication**: Real-time display of current verification status and key configuration
 
-### 模型设置
+### Model Settings
 
-"模型设置" 标签页允许用户配置并保存（至浏览器本地存储）以下参数：
+The "Model Settings" tab allows users to configure and save (to browser local storage) the following parameters:
 
-- **系统提示词 (System Prompt)**: 自定义指导模型的行为和角色
-- **温度 (Temperature)**: 控制生成文本的随机性
-- **最大输出 Token (Max Output Tokens)**: 限制模型单次回复的长度
-- **Top-P**: 控制核心采样的概率阈值
-- **停止序列 (Stop Sequences)**: 指定一个或多个序列，当模型生成这些序列时将停止输出
-- 提供"保存设置"和"重置为默认值"按钮
+- **System Prompt**: Customize model behavior and role guidance
+- **Temperature**: Controls randomness of generated text
+- **Max Output Tokens**: Limits model single response length
+- **Top-P**: Controls core sampling probability threshold
+- **Stop Sequences**: Specify one or more sequences that will stop output when model generates them
+- Provides "Save Settings" and "Reset to Defaults" buttons
 
-### 模型选择器
+### Model Selector
 
-在主聊天界面可以选择希望使用的模型，选择后会尝试在 AI Studio 后端进行切换。
+In the main chat interface, you can select the desired model, which will attempt to switch on the AI Studio backend after selection.
 
-### 系统日志
+### System Logs
 
-右侧有一个可展开/收起的侧边栏，通过 WebSocket (`/ws/logs`) 实时显示后端日志：
+There's an expandable/collapsible sidebar on the right that displays backend logs in real-time via WebSocket (`/ws/logs`):
 
-- 包含日志级别、时间戳和消息内容
-- 提供清理日志的按钮
-- 用于调试和监控
+- Includes log level, timestamp, and message content
+- Provides log cleanup button
+- For debugging and monitoring
 
-### 主题切换
+### Theme Toggle
 
-右上角提供 "浅色"/"深色" 按钮，用于切换界面主题，偏好设置会保存在浏览器本地存储中。
+Upper right corner provides "Light"/"Dark" buttons for switching interface theme, preference settings are saved in browser local storage.
 
-### 响应式设计
+### Responsive Design
 
-界面会根据屏幕大小自动调整布局。
+Interface automatically adjusts layout based on screen size.
 
-## 使用说明
+## Usage Instructions
 
-### 首次使用
+### First Use
 
-1. 启动服务后，在浏览器中访问 `http://127.0.0.1:2048/`
+1. After starting the service, access `http://127.0.0.1:2048/` in browser
 
-2. **API 密钥配置检查**：
+2. **API Key Configuration Check**:
 
-   - 访问"设置"标签页查看 API 密钥状态
-   - 如果显示"不需要 API 密钥"，则可以直接使用
-   - 如果显示"需要 API 密钥"，则需要进行密钥验证
+   - Visit "Settings" tab to view API key status
+   - If displays "API key not required", can use directly
+   - If displays "API key required", need to verify key
 
-3. **API 密钥验证流程**（如果需要）：
+3. **API Key Verification Process** (if needed):
 
-   - 在"API 密钥管理"区域输入有效的 API 密钥
-   - 点击"验证密钥"按钮进行验证
-   - 验证成功后界面会自动刷新，显示：
-     - 验证成功的状态指示
-     - 服务器上配置的密钥列表（打码显示）
-     - 完整的密钥管理功能
+   - Enter valid API key in "API Key Management" area
+   - Click "Verify Key" button to verify
+   - After successful verification, interface will automatically refresh, displaying:
+     - Successful verification status indication
+     - Server's configured key list (masked display)
+     - Complete key management functionality
 
-4. **密钥获取方式**：
-   - 如果是管理员：可以直接查看 `auth_profiles/` 目录下的 `key.txt` 文件
-   - 如果是用户：需要联系管理员获取有效的 API 密钥
-   - 密钥格式：至少 8 个字符的字符串
+4. **How to Get Keys**:
+   - If admin: Can directly view `key.txt` file in `auth_profiles/` directory
+   - If user: Need to contact admin for valid API key
+   - Key format: String with at least 8 characters
 
-### 日常使用
+### Daily Use
 
-3. 在聊天界面输入消息进行对话测试（会自动使用验证过的密钥进行认证）
-4. 通过"服务器信息"标签查看服务状态
-5. 在"模型设置"标签中调整对话参数
-6. 侧边栏显示实时系统日志，可用于调试和监控
+3. Enter messages in chat interface for conversation testing (will automatically use verified key for authentication)
+4. View service status through "Server Information" tab
+5. Adjust conversation parameters in "Model Settings" tab
+6. Sidebar displays real-time system logs for debugging and monitoring
 
-## 安全机制说明
+## Security Mechanism Explanation
 
-- **分级权限**: 未验证状态下只显示基本信息，验证成功后显示完整的密钥管理界面
-- **会话保持**: 验证状态在浏览器会话期间保持，无需重复验证
-- **安全显示**: 所有密钥都经过打码处理，保护敏感信息
-- **重置功能**: 可随时重置验证状态，重新进行密钥验证
-- **自动认证**: 对话请求自动包含认证头，确保 API 调用安全
+- **Tiered Permissions**: Unverified state only shows basic information, complete key management interface displayed after successful verification
+- **Session Persistence**: Verification status persists during browser session, no repeated verification needed
+- **Secure Display**: All keys are masked to protect sensitive information
+- **Reset Function**: Can reset verification status and re-verify keys at any time
+- **Auto Authentication**: Conversation requests automatically include authentication header to ensure API call security
 
-## 用途
+## Usage
 
-这个 Web UI 主要用于：
+This Web UI is mainly used for:
 
-- 简单聊天测试
-- 开发调试
-- 快速验证代理是否正常工作
-- 监控服务器状态
-- 安全管理 API 密钥
-- 方便地调整和测试模型参数
+- Simple chat testing
+- Development debugging
+- Quickly verify if proxy is working normally
+- Monitor server status
+- Securely manage API keys
+- Conveniently adjust and test model parameters
 
-## 故障排除
+## Troubleshooting
 
-### 无法显示日志或服务器信息
+### Cannot Display Logs or Server Information
 
-- 检查浏览器开发者工具 (F12) 的控制台和网络选项卡是否有错误
-- 确认 WebSocket 连接 (`/ws/logs`) 是否成功建立
-- 确认 `/health` 和 `/api/info` 端点是否能正常访问并返回数据
+- Check browser developer tools (F12) console and network tab for errors
+- Confirm WebSocket connection (`/ws/logs`) is successfully established
+- Confirm `/health` and `/api/info` endpoints can be accessed normally and return data
 
-### API 密钥管理问题
+### API Key Management Issues
 
-- **无法验证密钥**: 检查输入的密钥格式，确认服务器上的 `auth_profiles/key.txt` 文件包含有效密钥
-- **验证成功但无法查看密钥列表**: 检查浏览器控制台是否有 JavaScript 错误，尝试刷新页面
-- **验证状态丢失**: 验证状态仅在当前浏览器会话中有效，关闭浏览器或标签页会丢失状态
-- **密钥显示异常**: 确认 `/api/keys` 端点返回正确的 JSON 格式数据
+- **Cannot Verify Key**: Check input key format, confirm server's `auth_profiles/key.txt` file contains valid keys
+- **Successful Verification But Cannot View Key List**: Check browser console for JavaScript errors, try refreshing page
+- **Verification Status Lost**: Verification status only valid in current browser session, closing browser or tab will lose status
+- **Key Display Abnormal**: Confirm `/api/keys` endpoint returns correct JSON format data
 
-### 对话功能问题
+### Conversation Function Issues
 
-- **发送消息后收到 401 错误**: API 密钥认证失败，需要在设置页面重新验证密钥
-- **无法发送空消息**: 这是正常的安全机制，确保输入有效内容后再发送
-- **对话请求失败**: 检查网络连接，确认服务器正常运行，查看浏览器控制台和服务器日志
+- **Receive 401 Error After Sending Message**: API key authentication failed, need to re-verify key in settings page
+- **Cannot Send Empty Message**: This is normal security mechanism, ensure valid content input before sending
+- **Conversation Request Failed**: Check network connection, confirm server is running normally, view browser console and server logs
 
-## 下一步
+## Next Steps
 
-Web UI 使用完成后，请参考：
+After completing Web UI usage, please refer to:
 
-- [API 使用指南](api-usage.md)
-- [故障排除指南](troubleshooting.md)
+- [API Usage Guide](api-usage.md)
+- [Troubleshooting Guide](troubleshooting.md)

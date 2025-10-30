@@ -1,45 +1,45 @@
-# 安装指南
+# Installation Guide
 
-本文档提供基于 Poetry 的详细安装步骤和环境配置说明。
+This document provides detailed installation steps and environment configuration instructions based on Poetry.
 
-## 🔧 系统要求
+## 🔧 System Requirements
 
-### 基础要求
+### Basic Requirements
 
-- **Python**: 3.9+ (推荐 3.10+ 或 3.11+)
-  - **推荐版本**: Python 3.11+ 以获得最佳性能和兼容性
-  - **最低要求**: Python 3.9 (支持所有当前依赖版本)
-  - **完全支持**: Python 3.9, 3.10, 3.11, 3.12, 3.13
-- **Poetry**: 1.4+ (现代化 Python 依赖管理工具)
-- **Git**: 用于克隆仓库 (推荐)
-- **Google AI Studio 账号**: 并能正常访问和使用
-- **Node.js**: 16+ (可选，用于 Pyright 类型检查)
+- **Python**: 3.9+ (3.10+ or 3.11+ recommended)
+  - **Recommended Version**: Python 3.11+ for best performance and compatibility
+  - **Minimum Requirement**: Python 3.9 (supports all current dependency versions)
+  - **Fully Supported**: Python 3.9, 3.10, 3.11, 3.12, 3.13
+- **Poetry**: 1.4+ (modern Python dependency management tool)
+- **Git**: For cloning the repository (recommended)
+- **Google AI Studio Account**: With normal access and usage
+- **Node.js**: 16+ (optional, for Pyright type checking)
 
-### 系统依赖
+### System Dependencies
 
-- **Linux**: `xvfb` (虚拟显示，可选)
+- **Linux**: `xvfb` (virtual display, optional)
   - Debian/Ubuntu: `sudo apt-get update && sudo apt-get install -y xvfb`
   - Fedora: `sudo dnf install -y xorg-x11-server-Xvfb`
-- **macOS**: 通常无需额外依赖
-- **Windows**: 通常无需额外依赖
+- **macOS**: Usually no additional dependencies required
+- **Windows**: Usually no additional dependencies required
 
-## 🚀 快速安装 (推荐)
+## 🚀 Quick Installation (Recommended)
 
-### 一键安装脚本
+### One-click Installation Script
 
 ```bash
-# macOS/Linux 用户
+# macOS/Linux users
 curl -sSL https://raw.githubusercontent.com/CJackHwang/AIstudioProxyAPI/main/scripts/install.sh | bash
 
-# Windows 用户 (PowerShell)
+# Windows users (PowerShell)
 iwr -useb https://raw.githubusercontent.com/CJackHwang/AIstudioProxyAPI/main/scripts/install.ps1 | iex
 ```
 
-## 📋 手动安装步骤
+## 📋 Manual Installation Steps
 
-### 1. 安装 Poetry
+### 1. Install Poetry
 
-如果您尚未安装 Poetry，请先安装：
+If you haven't installed Poetry yet, please install it first:
 
 ```bash
 # macOS/Linux
@@ -48,286 +48,286 @@ curl -sSL https://install.python-poetry.org | python3 -
 # Windows (PowerShell)
 (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | py -
 
-# 或使用包管理器
+# Or using package managers
 # macOS: brew install poetry
 # Ubuntu/Debian: apt install python3-poetry
 # Windows: winget install Python.Poetry
 ```
 
-### 2. 克隆仓库
+### 2. Clone Repository
 
 ```bash
 git clone https://github.com/CJackHwang/AIstudioProxyAPI.git
 cd AIstudioProxyAPI
 ```
 
-### 3. 安装依赖
+### 3. Install Dependencies
 
-Poetry 会自动创建虚拟环境并安装所有依赖：
+Poetry will automatically create a virtual environment and install all dependencies:
 
 ```bash
-# 安装生产依赖
+# Install production dependencies
 poetry install
 
-# 安装包括开发依赖 (推荐开发者)
+# Install including development dependencies (recommended for developers)
 poetry install --with dev
 ```
 
-**Poetry 优势**:
+**Poetry Advantages**:
 
-- ✅ 自动创建和管理虚拟环境
-- ✅ 依赖解析和版本锁定 (`poetry.lock`)
-- ✅ 区分生产依赖和开发依赖
-- ✅ 语义化版本控制
+- ✅ Automatically creates and manages virtual environments
+- ✅ Dependency resolution and version locking (`poetry.lock`)
+- ✅ Separates production and development dependencies
+- ✅ Semantic version control
 
-### 4. 激活虚拟环境
+### 4. Activate Virtual Environment
 
 ```bash
-# 激活 Poetry 创建的虚拟环境
+# Activate Poetry-created virtual environment
 poetry env activate
 
-# 或者在每个命令前加上 poetry run
+# Or prefix each command with poetry run
 poetry run python --version
 ```
 
-### 5. 下载 Camoufox 浏览器
+### 5. Download Camoufox Browser
 
 ```bash
-# 在 Poetry 环境中下载 Camoufox 浏览器
+# Download Camoufox browser in Poetry environment
 poetry run camoufox fetch
 
-# 或在激活的环境中
+# Or in activated environment
 camoufox fetch
 ```
 
-**依赖版本说明** (由 Poetry 管理):
+**Dependency Version Notes** (managed by Poetry):
 
-- **FastAPI 0.115.12**: 最新稳定版本，包含性能优化和新功能
-  - 新增 Query/Header/Cookie 参数模型支持
-  - 改进的类型提示和验证机制
-  - 更好的 OpenAPI 文档生成和异步性能
-- **Pydantic >=2.7.1,<3.0.0**: 现代数据验证库，版本范围确保兼容性
-- **Uvicorn 0.29.0**: 高性能 ASGI 服务器，支持异步处理和 HTTP/2
-- **Playwright**: 最新版本，用于浏览器自动化、页面交互和网络拦截
-- **Camoufox 0.4.11**: 反指纹检测浏览器，包含 geoip 数据和增强隐蔽性
-- **WebSockets 12.0**: 用于实时日志传输、状态监控和 Web UI 通信
-- **aiohttp ~3.9.5**: 异步 HTTP 客户端，支持代理和流式处理
-- **python-dotenv 1.0.1**: 环境变量管理，支持 .env 文件配置
+- **FastAPI 0.115.12**: Latest stable version with performance optimizations and new features
+  - Added Query/Header/Cookie parameter model support
+  - Improved type hints and validation mechanism
+  - Better OpenAPI documentation generation and async performance
+- **Pydantic >=2.7.1,<3.0.0**: Modern data validation library, version range ensures compatibility
+- **Uvicorn 0.29.0**: High-performance ASGI server supporting async processing and HTTP/2
+- **Playwright**: Latest version for browser automation, page interaction, and network interception
+- **Camoufox 0.4.11**: Anti-fingerprinting browser with geoip data and enhanced stealth
+- **WebSockets 12.0**: For real-time log transmission, status monitoring, and Web UI communication
+- **aiohttp ~3.9.5**: Async HTTP client supporting proxy and streaming
+- **python-dotenv 1.0.1**: Environment variable management, supports .env file configuration
 
-### 6. 安装 Playwright 浏览器依赖（可选）
+### 6. Install Playwright Browser Dependencies (Optional)
 
-虽然 Camoufox 使用自己的 Firefox，但首次运行可能需要安装一些基础依赖：
+Although Camoufox uses its own Firefox, some basic dependencies may be required for first run:
 
 ```bash
-# 在 Poetry 环境中安装 Playwright 依赖
+# Install Playwright dependencies in Poetry environment
 poetry run playwright install-deps firefox
 
-# 或在激活的环境中
+# Or in activated environment
 playwright install-deps firefox
 ```
 
-如果 `camoufox fetch` 因网络问题失败，可以尝试运行项目中的 [`fetch_camoufox_data.py`](../fetch_camoufox_data.py) 脚本 (详见[故障排除指南](troubleshooting.md))。
+If `camoufox fetch` fails due to network issues, you can try running the [`fetch_camoufox_data.py`](../fetch_camoufox_data.py) script in the project (see [Troubleshooting Guide](troubleshooting.md) for details).
 
-## 🔍 验证安装
+## 🔍 Verify Installation
 
-### 检查 Poetry 环境
+### Check Poetry Environment
 
 ```bash
-# 查看 Poetry 环境信息
+# View Poetry environment info
 poetry env info
 
-# 查看已安装的依赖
+# View installed dependencies
 poetry show
 
-# 查看依赖树
+# View dependency tree
 poetry show --tree
 
-# 检查 Python 版本
+# Check Python version
 poetry run python --version
 ```
 
-### 检查关键组件
+### Check Key Components
 
 ```bash
-# 检查 Camoufox
+# Check Camoufox
 poetry run camoufox --version
 
-# 检查 FastAPI
+# Check FastAPI
 poetry run python -c "import fastapi; print(f'FastAPI: {fastapi.__version__}')"
 
-# 检查 Playwright
+# Check Playwright
 poetry run python -c "import playwright; print('Playwright: OK')"
 ```
 
-## 🚀 如何启动服务
+## 🚀 How to Start the Service
 
-在您完成安装和环境配置后，强烈建议您先将 `.env.example` 文件复制为 `.env` 并根据您的需求进行修改。这会极大地简化后续的启动命令。
+After completing installation and environment configuration, it's highly recommended that you copy the `.env.example` file to `.env` and modify it according to your needs. This will greatly simplify subsequent startup commands.
 
 ```bash
-# 复制配置模板
+# Copy configuration template
 cp .env.example .env
 
-# 编辑配置文件
-nano .env  # 或使用其他编辑器
+# Edit configuration file
+nano .env  # or use another editor
 ```
 
-完成配置后，您可以选择以下几种方式启动服务：
+After completing configuration, you can choose from the following startup methods:
 
-### 1. GUI 启动 (最推荐)
+### 1. GUI Startup (Most Recommended)
 
-对于大多数用户，尤其是新手，我们强烈推荐使用图形化界面 (GUI) 启动器。这是最简单、最直观的方式。
+For most users, especially beginners, we strongly recommend using the graphical interface (GUI) launcher. This is the simplest and most intuitive method.
 
 ```bash
-# 在 Poetry 环境中运行
+# Run in Poetry environment
 poetry run python gui_launcher.py
 
-# 或者，如果您已经激活了虚拟环境
+# Or, if you've activated the virtual environment
 python gui_launcher.py
 ```
 
-GUI 启动器会自动处理后台进程，并提供一个简单的界面来控制服务的启动和停止，以及查看日志。
+The GUI launcher will automatically handle background processes and provide a simple interface to control service startup and shutdown, as well as view logs.
 
-### 2. 命令行启动 (进阶)
+### 2. Command Line Startup (Advanced)
 
-对于熟悉命令行的用户，可以直接使用 `launch_camoufox.py` 脚本启动服务。
+For users familiar with the command line, you can directly use the `launch_camoufox.py` script to start the service.
 
 ```bash
-# 启动无头 (headless) 模式，这是服务器部署的常用方式
+# Start headless mode, common for server deployment
 poetry run python launch_camoufox.py --headless
 
-# 启动调试 (debug) 模式，会显示浏览器界面
+# Start debug mode, shows browser interface
 poetry run python launch_camoufox.py --debug
 ```
 
-您可以通过添加不同的参数来控制启动行为，例如：
-- `--headless`: 在后台运行浏览器，不显示界面。
-- `--debug`: 启动时显示浏览器界面，方便调试。
-- 更多参数请参阅[高级配置指南](advanced-configuration.md)。
+You can control startup behavior by adding different parameters, for example:
+- `--headless`: Run browser in background, no interface display.
+- `--debug`: Show browser interface on startup for debugging.
+- For more parameters, see [Advanced Configuration Guide](advanced-configuration.md).
 
-### 3. Docker 启动
+### 3. Docker Startup
 
-如果您熟悉 Docker，也可以使用容器化方式部署服务。这种方式可以提供更好的环境隔离。
+If you're familiar with Docker, you can also deploy the service using containerization. This method provides better environment isolation.
 
-详细的 Docker 启动指南，请参阅：
-- **[Docker 部署指南](../docker/README-Docker.md)**
+For detailed Docker startup guide, see:
+- **[Docker Deployment Guide](../docker/README-Docker.md)**
 
-## 多平台指南
+## Multi-platform Guide
 
 ### macOS / Linux
 
-- 通常安装过程比较顺利。确保 Python 和 pip 已正确安装并配置在系统 PATH 中。
-- 使用 `source venv/bin/activate` 激活虚拟环境。
-- `playwright install-deps firefox` 可能需要系统包管理器（如 `apt` for Debian/Ubuntu, `yum`/`dnf` for Fedora/CentOS, `brew` for macOS）安装一些依赖库。如果命令失败，请仔细阅读错误输出，根据提示安装缺失的系统包。有时可能需要 `sudo` 权限执行 `playwright install-deps`。
-- 防火墙通常不会阻止本地访问，但如果从其他机器访问，需要确保端口（默认 2048）是开放的。
-- 对于 Linux 用户，可以考虑使用 `--virtual-display` 标志启动 (需要预先安装 `xvfb`)，它会利用 Xvfb 创建一个虚拟显示环境来运行浏览器，这可能有助于进一步降低被检测的风险和保证网页正常对话。
+- Installation usually goes smoothly. Ensure Python and pip are correctly installed and configured in system PATH.
+- Use `source venv/bin/activate` to activate the virtual environment.
+- `playwright install-deps firefox` may require system package managers (like `apt` for Debian/Ubuntu, `yum`/`dnf` for Fedora/CentOS, `brew` for macOS) to install some dependency libraries. If the command fails, carefully read the error output and install missing system packages according to prompts. Sometimes `sudo` privileges may be needed to execute `playwright install-deps`.
+- Firewalls usually don't block local access, but if accessing from other machines, ensure the port (default 2048) is open.
+- For Linux users, consider using the `--virtual-display` flag to start (requires pre-installing `xvfb`), which uses Xvfb to create a virtual display environment to run the browser. This may help further reduce detection risk and ensure normal web page interaction.
 
 ### Windows
 
-#### 原生 Windows
+#### Native Windows
 
-- 确保在安装 Python 时勾选了 "Add Python to PATH" 选项。
-- 使用 `venv\\Scripts\\activate` 激活虚拟环境。
-- Windows 防火墙可能会阻止 Uvicorn/FastAPI 监听端口。如果遇到连接问题（特别是从其他设备访问时），请检查 Windows 防火墙设置，允许 Python 或特定端口的入站连接。
-- `playwright install-deps` 命令在原生 Windows 上作用有限（主要用于 Linux），但运行 `camoufox fetch` (内部会调用 Playwright) 会确保下载正确的浏览器。
-- **推荐使用 [`gui_launcher.py`](../gui_launcher.py) 启动**，它们会自动处理后台进程和用户交互。如果直接运行 [`launch_camoufox.py`](../launch_camoufox.py)，终端窗口需要保持打开。
+- Ensure you checked "Add Python to PATH" when installing Python.
+- Use `venv\\Scripts\\activate` to activate the virtual environment.
+- Windows Firewall may block Uvicorn/FastAPI from listening on ports. If connection issues occur (especially when accessing from other devices), check Windows Firewall settings and allow inbound connections for Python or specific ports.
+- `playwright install-deps` command has limited effect on native Windows (mainly for Linux), but running `camoufox fetch` (which internally calls Playwright) will ensure the correct browser is downloaded.
+- **Recommended to use [`gui_launcher.py`](../gui_launcher.py) to start**, which automatically handles background processes and user interaction. If running [`launch_camoufox.py`](../launch_camoufox.py) directly, the terminal window needs to stay open.
 
 #### WSL (Windows Subsystem for Linux)
 
-- **推荐**: 对于习惯 Linux 环境的用户，WSL (特别是 WSL2) 提供了更好的体验。
-- 在 WSL 环境内，按照 **macOS / Linux** 的步骤进行安装和依赖处理 (通常使用 `apt` 命令)。
-- 需要注意的是网络访问：
-  - 从 Windows 访问 WSL 中运行的服务：通常可以通过 `localhost` 或 WSL 分配的 IP 地址访问。
-  - 从局域网其他设备访问 WSL 中运行的服务：可能需要配置 Windows 防火墙以及 WSL 的网络设置（WSL2 的网络通常更容易从外部访问）。
-- 所有命令（`git clone`, `pip install`, `camoufox fetch`, `python launch_camoufox.py` 等）都应在 WSL 终端内执行。
-- 在 WSL 中运行 `--debug` 模式：[`launch_camoufox.py --debug`](../launch_camoufox.py) 会尝试启动 Camoufox。如果你的 WSL 配置了 GUI 应用支持（如 WSLg 或第三方 X Server），可以看到浏览器界面。否则，它可能无法显示界面，但服务本身仍会尝试启动。无头模式 (通过 [`gui_launcher.py`](../gui_launcher.py) 启动) 不受影响。
+- **Recommended**: For users familiar with Linux environment, WSL (especially WSL2) provides a better experience.
+- Within the WSL environment, follow the **macOS / Linux** steps for installation and dependency handling (usually using `apt` commands).
+- Network access considerations:
+  - Accessing WSL-running services from Windows: Usually accessible via `localhost` or the IP address assigned to WSL.
+  - Accessing WSL-running services from other LAN devices: May require configuring Windows Firewall and WSL network settings (WSL2 network is usually easier to access externally).
+- All commands (`git clone`, `pip install`, `camoufox fetch`, `python launch_camoufox.py`, etc.) should be executed within the WSL terminal.
+- Running `--debug` mode in WSL: [`launch_camoufox.py --debug`](../launch_camoufox.py) will attempt to start Camoufox. If your WSL is configured with GUI application support (like WSLg or third-party X Server), you can see the browser interface. Otherwise, it may not display the interface, but the service itself will still attempt to start. Headless mode (started via [`gui_launcher.py`](../gui_launcher.py)) is unaffected.
 
-## 配置环境变量（推荐）
+## Configure Environment Variables (Recommended)
 
-安装完成后，强烈建议配置 `.env` 文件来简化后续使用：
+After installation, it's highly recommended to configure the `.env` file to simplify subsequent usage:
 
-### 创建配置文件
+### Create Configuration File
 
 ```bash
-# 复制配置模板
+# Copy configuration template
 cp .env.example .env
 
-# 编辑配置文件
-nano .env  # 或使用其他编辑器
+# Edit configuration file
+nano .env  # or use another editor
 ```
 
-### 基本配置示例
+### Basic Configuration Example
 
 ```env
-# 服务端口配置
+# Service port configuration
 DEFAULT_FASTAPI_PORT=2048
 STREAM_PORT=3120
 
-# 代理配置（如需要）
+# Proxy configuration (if needed)
 # HTTP_PROXY=http://127.0.0.1:7890
 
-# 日志配置
+# Logging configuration
 SERVER_LOG_LEVEL=INFO
 DEBUG_LOGS_ENABLED=false
 ```
 
-配置完成后，启动命令将变得非常简单：
+After configuration, the startup command becomes very simple:
 
 ```bash
-# 简单启动，无需复杂参数
+# Simple startup, no complex parameters needed
 python launch_camoufox.py --headless
 ```
 
-详细配置说明请参见 [环境变量配置指南](environment-configuration.md)。
+For detailed configuration instructions, see [Environment Configuration Guide](environment-configuration.md).
 
-## 可选：配置 API 密钥
+## Optional: Configure API Keys
 
-您也可以选择配置 API 密钥来保护您的服务：
+You can also choose to configure API keys to protect your service:
 
-### 创建密钥文件
+### Create Key File
 
-在 `auth_profiles` 目录中创建 `key.txt` 文件（如果它不存在）：
+Create a `key.txt` file in the `auth_profiles` directory (if it doesn't exist):
 
 ```bash
-# 创建目录和密钥文件
+# Create directory and key file
 mkdir -p auth_profiles && touch auth_profiles/key.txt
 
-# 添加密钥（每行一个）
+# Add keys (one per line)
 echo "your-first-api-key" >> key.txt
 echo "your-second-api-key" >> key.txt
 ```
 
-### 密钥格式要求
+### Key Format Requirements
 
-- 每行一个密钥
-- 至少 8 个字符
-- 支持空行和注释行（以 `#` 开头）
-- 使用 UTF-8 编码
+- One key per line
+- At least 8 characters
+- Supports blank lines and comment lines (starting with `#`)
+- Use UTF-8 encoding
 
-### 示例密钥文件
+### Example Key File
 
 ```
-# API密钥配置文件
-# 每行一个密钥
+# API key configuration file
+# One key per line
 
 sk-1234567890abcdef
 my-secure-api-key-2024
 admin-key-for-testing
 
-# 这是注释行，会被忽略
+# This is a comment line, will be ignored
 ```
 
-### 安全说明
+### Security Notes
 
-- **无密钥文件**: 服务不需要认证，任何人都可以访问 API
-- **有密钥文件**: 所有 API 请求都需要提供有效的密钥
-- **密钥保护**: 请妥善保管密钥文件，不要提交到版本控制系统
+- **No Key File**: Service doesn't require authentication, anyone can access the API
+- **With Key File**: All API requests require a valid key
+- **Key Protection**: Keep the key file secure, don't commit to version control
 
-## 下一步
+## Next Steps
 
-安装完成后，请参考：
+After installation, please refer to:
 
-- **[环境变量配置指南](environment-configuration.md)** - ⭐ 推荐先配置，简化后续使用
-- [首次运行与认证指南](authentication-setup.md)
-- [日常运行指南](daily-usage.md)
-- [API 使用指南](api-usage.md) - 包含详细的密钥管理说明
-- [故障排除指南](troubleshooting.md)
+- **[Environment Configuration Guide](environment-configuration.md)** - ⭐ Recommended to configure first to simplify subsequent usage
+- [First Run and Authentication Guide](authentication-setup.md)
+- [Daily Usage Guide](daily-usage.md)
+- [API Usage Guide](api-usage.md) - Includes detailed key management instructions
+- [Troubleshooting Guide](troubleshooting.md)
